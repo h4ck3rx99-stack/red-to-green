@@ -1,0 +1,92 @@
+{
+  "repo": "vi3k6i5/flashtext",
+  "issue": 119,
+  "wish": "With case_sensitive=False, extract_keywords(text, span_info=True) returns the wrong span when the text has a character like \"İ\" before the match. For 'İ I love big Apple and Bay Area.' the span of 'Bay Area' is off by one, so text[start:end] gives 'ay Area.'.",
+  "slug": "b4L3aUenYAjcmiPYIg6w0fyW",
+  "commitSha": "f49274459bc9879789c6e6bb64bf05af755de0b3",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Lowercasing could expand characters like İ, so match indexes no longer matched the original text. The extractor now keeps a lowercase-to-original index map and converts spans back before returning them.",
+  "seconds": 51,
+  "costUsd": 0.05566,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_uses_original_text_offsets_after_capital_i_with_dot():\n    text = 'İ I love big Apple and Bay Area.'\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword('Bay Area')\n\n    result = keyword_processor.extract_keywords(text, span_info=True)\n\n    start = text.index('Bay Area')\n    end = start + len('Bay Area')\n    assert result == [('Bay Area', start, end)]\n    assert text[result[0][1]:result[0][2]] == 'Bay Area'\n\n\ndef test_still_spans_are_correct_for_nearby_case_insensitive_inputs():\n    cases = [\n        ('I I love big Apple and Bay Area.', False, 'Bay Area'),\n        ('é I love big Apple and Bay Area.', False, 'Bay Area'),\n        ('I love Bay Area and then İ appears later.', False, 'Bay Area'),\n        ('İ I love big Apple and Bay Area.', True, 'Bay Area'),\n    ]\n\n    for text, case_sensitive, keyword in cases:\n        keyword_processor = KeywordProcessor(case_sensitive=case_sensitive)\n        keyword_processor.add_keyword(keyword)\n\n        result = keyword_processor.extract_keywords(text, span_info=True)\n\n        start = text.index(keyword)\n        end = start + len(keyword)\n        assert result == [(keyword, start, end)]\n        assert text[result[0][1]:result[0][2]] == keyword\n",
+  "diff": "diff --git a/flashtext/keyword.py b/flashtext/keyword.py\nindex b5cb1d1..83135b0 100644\n--- a/flashtext/keyword.py\n+++ b/flashtext/keyword.py\n@@ -475,8 +475,15 @@ class KeywordProcessor(object):\n         if not sentence:\n             # if sentence is empty or none just return empty list\n             return keywords_extracted\n+        idx_map = None\n         if not self.case_sensitive:\n-            sentence = sentence.lower()\n+            idx_map = []\n+            lower_sentence = []\n+            for orig_idx, char in enumerate(sentence):\n+                lower_char = char.lower()\n+                lower_sentence.append(lower_char)\n+                idx_map.extend([orig_idx] * len(lower_char))\n+            sentence = ''.join(lower_sentence)\n         current_dict = self.keyword_trie_dict\n         sequence_start_pos = 0\n         sequence_end_pos = 0\n@@ -538,7 +545,9 @@ class KeywordProcessor(object):\n                             idx = sequence_end_pos\n                     current_dict = self.keyword_trie_dict\n                     if longest_sequence_found:\n-                        keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n+                        start_pos = idx_map[sequence_start_pos] if idx_map else sequence_start_pos\n+                        end_pos = idx_map[idx] if idx_map and idx < sentence_len else idx\n+                        keywords_extracted.append((longest_sequence_found, start_pos, end_pos))\n                         curr_cost = max_cost\n                     reset_current_dict = True\n                 else:\n@@ -572,7 +581,9 @@ class KeywordProcessor(object):\n             if idx + 1 >= sentence_len:\n                 if self._keyword in current_dict:\n                     sequence_found = current_dict[self._keyword]\n-                    keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))\n+                    start_pos = idx_map[sequence_start_pos] if idx_map else sequence_start_pos\n+                    end_pos = len(idx_map) if idx_map else sentence_len\n+                    keywords_extracted.append((sequence_found, start_pos, end_pos))\n             idx += 1\n             if reset_current_dict:\n                 reset_current_dict = False\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching vi3k6i5/flashtext.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The code lowercases the whole sentence before scanning, so Unicode lowercasing that changes string length makes returned spans refer to the lowercased string instead of the original text.",
+        "test_code": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_uses_original_text_offsets_after_capital_i_with_dot():\n    text = 'İ I love big Apple and Bay Area.'\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword('Bay Area')\n\n    result = keyword_processor.extract_keywords(text, span_info=True)\n\n    start = text.index('Bay Area')\n    end = start + len('Bay Area')\n    assert result == [('Bay Area', start, end)]\n    assert text[result[0][1]:result[0][2]] == 'Bay Area'\n\n\ndef test_still_spans_are_correct_for_nearby_case_insensitive_inputs():\n    cases = [\n        ('I I love big Apple and Bay Area.', False, 'Bay Area'),\n        ('é I love big Apple and Bay Area.', False, 'Bay Area'),\n        ('I love Bay Area and then İ appears later.', False, 'Bay Area'),\n        ('İ I love big Apple and Bay Area.', True, 'Bay Area'),\n    ]\n\n    for text, case_sensitive, keyword in cases:\n        keyword_processor = KeywordProcessor(case_sensitive=case_sensitive)\n        keyword_processor.add_keyword(keyword)\n\n        result = keyword_processor.extract_keywords(text, span_info=True)\n\n        start = text.index(keyword)\n        end = start + len(keyword)\n        assert result == [(keyword, start, end)]\n        assert text[result[0][1]:result[0][2]] == keyword\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "flashtext/keyword.py",
+            "find": "        if not self.case_sensitive:\n            sentence = sentence.lower()\n        current_dict = self.keyword_trie_dict",
+            "replace": "        idx_map = None\n        if not self.case_sensitive:\n            idx_map = []\n            lower_sentence = []\n            for orig_idx, char in enumerate(sentence):\n                lower_char = char.lower()\n                lower_sentence.append(lower_char)\n                idx_map.extend([orig_idx] * len(lower_char))\n            sentence = ''.join(lower_sentence)\n        current_dict = self.keyword_trie_dict"
+          },
+          {
+            "path": "flashtext/keyword.py",
+            "find": "                    if longest_sequence_found:\n                        keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n                        curr_cost = max_cost",
+            "replace": "                    if longest_sequence_found:\n                        start_pos = idx_map[sequence_start_pos] if idx_map else sequence_start_pos\n                        end_pos = idx_map[idx] if idx_map and idx < sentence_len else idx\n                        keywords_extracted.append((longest_sequence_found, start_pos, end_pos))\n                        curr_cost = max_cost"
+          },
+          {
+            "path": "flashtext/keyword.py",
+            "find": "                if self._keyword in current_dict:\n                    sequence_found = current_dict[self._keyword]\n                    keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))",
+            "replace": "                if self._keyword in current_dict:\n                    sequence_found = current_dict[self._keyword]\n                    start_pos = idx_map[sequence_start_pos] if idx_map else sequence_start_pos\n                    end_pos = len(idx_map) if idx_map else sentence_len\n                    keywords_extracted.append((sequence_found, start_pos, end_pos))"
+          }
+        ],
+        "explanation": "Lowercasing could expand characters like İ, so match indexes no longer matched the original text. The extractor now keeps a lowercase-to-original index map and converts spans back before returning them."
+      }
+    }
+  ]
+}

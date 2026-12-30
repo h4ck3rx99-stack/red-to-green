@@ -1,0 +1,82 @@
+{
+  "repo": "keleshev/schema",
+  "issue": 312,
+  "wish": "A Schema with two tuple keys, ('map_point', 'to', 'map_polygon') and ('map_polygon', 'to', 'map_polygon'), raises SchemaMissingKeyError for the second key when I validate a dict that contains exactly those two keys. It should pass.",
+  "slug": "EUPo3jNPGnq1uVDvY9d4Vfob",
+  "commitSha": "310a1239b62f500284ce3bd91b7dabf70467f23e",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Tuple schema keys can also validate other tuple keys with overlapping values, so the first matching tuple key consumed a later exact key. Dict key matching now tries exact keys first within the same priority, while preserving the existing priority order for other key types.",
+  "seconds": 70,
+  "costUsd": 0.096746,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from schema import Schema\n\n\ndef test_two_overlapping_tuple_keys_are_distinct_required_keys():\n    schema = Schema(\n        {\n            (\"map_point\", \"to\", \"map_polygon\"): object,\n            (\"map_polygon\", \"to\", \"map_polygon\"): object,\n        }\n    )\n    data = {\n        (\"map_point\", \"to\", \"map_polygon\"): \"point to polygon rule\",\n        (\"map_polygon\", \"to\", \"map_polygon\"): \"polygon to polygon rule\",\n    }\n\n    assert schema.validate(data) == data\n\n\ndef test_still_tuple_and_string_dict_keys_validate_when_unambiguous():\n    single_tuple_data = {(\"map_point\", \"to\", \"map_polygon\"): 1}\n    assert Schema({(\"map_point\", \"to\", \"map_polygon\"): int}).validate(single_tuple_data) == single_tuple_data\n\n    disjoint_tuple_data = {\n        (\"map_point\", \"from\", \"map_polygon\"): 1,\n        (\"map_polygon\", \"to\", \"map_polygon\"): 2,\n    }\n    assert Schema(\n        {\n            (\"map_point\", \"from\", \"map_polygon\"): int,\n            (\"map_polygon\", \"to\", \"map_polygon\"): int,\n        }\n    ).validate(disjoint_tuple_data) == disjoint_tuple_data\n\n    string_key_data = {\"map_point\": 1, \"map_polygon\": 2}\n    assert Schema({\"map_point\": int, \"map_polygon\": int}).validate(string_key_data) == string_key_data\n",
+  "diff": "diff --git a/schema/__init__.py b/schema/__init__.py\nindex 10d6e8a..514d927 100644\n--- a/schema/__init__.py\n+++ b/schema/__init__.py\n@@ -468,7 +468,10 @@ class Schema(object):\n                     data.items(), key=lambda value: isinstance(value[1], dict)\n                 )\n                 for key, value in data_items:\n-                    for skey in sorted_skeys:\n+                    for skey in sorted(\n+                        sorted_skeys,\n+                        key=lambda skey: (self._dict_key_priority(skey), skey != key),\n+                    ):\n                         svalue = s[skey]\n                         try:\n                             nkey = Schema(skey, error=e).validate(key, **kwargs)\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching keleshev/schema.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Tuple-valued dict keys are currently treated like iterable schemas, so one tuple key can incorrectly cover another tuple key with overlapping elements.",
+        "test_code": "from schema import Schema\n\n\ndef test_two_overlapping_tuple_keys_are_distinct_required_keys():\n    schema = Schema(\n        {\n            (\"map_point\", \"to\", \"map_polygon\"): object,\n            (\"map_polygon\", \"to\", \"map_polygon\"): object,\n        }\n    )\n    data = {\n        (\"map_point\", \"to\", \"map_polygon\"): \"point to polygon rule\",\n        (\"map_polygon\", \"to\", \"map_polygon\"): \"polygon to polygon rule\",\n    }\n\n    assert schema.validate(data) == data\n\n\ndef test_still_tuple_and_string_dict_keys_validate_when_unambiguous():\n    single_tuple_data = {(\"map_point\", \"to\", \"map_polygon\"): 1}\n    assert Schema({(\"map_point\", \"to\", \"map_polygon\"): int}).validate(single_tuple_data) == single_tuple_data\n\n    disjoint_tuple_data = {\n        (\"map_point\", \"from\", \"map_polygon\"): 1,\n        (\"map_polygon\", \"to\", \"map_polygon\"): 2,\n    }\n    assert Schema(\n        {\n            (\"map_point\", \"from\", \"map_polygon\"): int,\n            (\"map_polygon\", \"to\", \"map_polygon\"): int,\n        }\n    ).validate(disjoint_tuple_data) == disjoint_tuple_data\n\n    string_key_data = {\"map_point\": 1, \"map_polygon\": 2}\n    assert Schema({\"map_point\": int, \"map_polygon\": int}).validate(string_key_data) == string_key_data\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "schema/__init__.py",
+            "find": "                for key, value in data_items:\n                    for skey in sorted_skeys:\n                        svalue = s[skey]\n                        try:\n                            nkey = Schema(skey, error=e).validate(key, **kwargs)",
+            "replace": "                for key, value in data_items:\n                    for skey in sorted(\n                        sorted_skeys,\n                        key=lambda skey: (self._dict_key_priority(skey), skey != key),\n                    ):\n                        svalue = s[skey]\n                        try:\n                            nkey = Schema(skey, error=e).validate(key, **kwargs)"
+          }
+        ],
+        "explanation": "Tuple schema keys can also validate other tuple keys with overlapping values, so the first matching tuple key consumed a later exact key. Dict key matching now tries exact keys first within the same priority, while preserving the existing priority order for other key types."
+      }
+    }
+  ]
+}

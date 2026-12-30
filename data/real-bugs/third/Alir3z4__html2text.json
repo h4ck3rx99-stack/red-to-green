@@ -1,0 +1,82 @@
+{
+  "repo": "Alir3z4/html2text",
+  "issue": 468,
+  "wish": "A | inside a table cell should be escaped as \\| in the Markdown. Right now a cell containing \"a | b\" is written as is, so the row splits into an extra cell when it is rendered and the next column's data moves.",
+  "slug": "EaY04lsIVaX403-0oBJ_GggG",
+  "commitSha": "5cf85510a2498546d5b48ad1bf7d75b146aac591",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Markdown table cell text could contain unescaped pipe characters, which made renderers treat one cell as multiple cells. Table cell data now escapes pipe characters before writing the row while leaving non-table text unchanged.",
+  "seconds": 67,
+  "costUsd": 0.125966,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import html2text\n\n\ndef render(html: str) -> str:\n    parser = html2text.HTML2Text(bodywidth=0)\n    return parser.handle(html)\n\n\ndef test_table_cell_pipe_is_escaped_in_markdown_table():\n    markdown = render(\n        \"<table>\"\n        \"<tr><th>first</th><th>second</th></tr>\"\n        \"<tr><td>a | b</td><td>next</td></tr>\"\n        \"</table>\"\n    )\n\n    assert r\"a \\| b| next\" in markdown\n    assert \"a | b| next\" not in markdown\n\n\ndef test_still_handles_nearby_table_and_non_table_inputs():\n    assert render(\"<p>a | b</p>\").strip() == \"a | b\"\n\n    simple_table = render(\n        \"<table><tr><td>left</td><td>right</td></tr></table>\"\n    )\n    assert \"left| right\" in simple_table\n    assert \"---|---\" in simple_table\n\n    three_column_table = render(\n        \"<table><tr><td>a</td><td>b</td><td>c</td></tr></table>\"\n    )\n    assert \"a| b| c\" in three_column_table\n    assert \"---|---|---\" in three_column_table\n\n    entity_table = render(\n        \"<table><tr><td>a &amp; b</td><td>c</td></tr></table>\"\n    )\n    assert \"a & b| c\" in entity_table\n",
+  "diff": "diff --git a/html2text/__init__.py b/html2text/__init__.py\nindex 621fa74..1cd8994 100644\n--- a/html2text/__init__.py\n+++ b/html2text/__init__.py\n@@ -909,6 +909,8 @@ class HTML2Text(html.parser.HTMLParser):\n \n         if not self.code and not self.pre and not entity_char:\n             data = escape_md_section(data, snob=self.escape_snob)\n+        if self.split_next_td:\n+            data = data.replace(\"|\", r\"\\|\")\n         self.preceding_data = data\n         self.o(data, puredata=True)\n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching Alir3z4/html2text.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The table renderer currently writes literal pipe characters from cell text, so this test captures the required Markdown escaping through the public HTML2Text API.",
+        "test_code": "import html2text\n\n\ndef render(html: str) -> str:\n    parser = html2text.HTML2Text(bodywidth=0)\n    return parser.handle(html)\n\n\ndef test_table_cell_pipe_is_escaped_in_markdown_table():\n    markdown = render(\n        \"<table>\"\n        \"<tr><th>first</th><th>second</th></tr>\"\n        \"<tr><td>a | b</td><td>next</td></tr>\"\n        \"</table>\"\n    )\n\n    assert r\"a \\| b| next\" in markdown\n    assert \"a | b| next\" not in markdown\n\n\ndef test_still_handles_nearby_table_and_non_table_inputs():\n    assert render(\"<p>a | b</p>\").strip() == \"a | b\"\n\n    simple_table = render(\n        \"<table><tr><td>left</td><td>right</td></tr></table>\"\n    )\n    assert \"left| right\" in simple_table\n    assert \"---|---\" in simple_table\n\n    three_column_table = render(\n        \"<table><tr><td>a</td><td>b</td><td>c</td></tr></table>\"\n    )\n    assert \"a| b| c\" in three_column_table\n    assert \"---|---|---\" in three_column_table\n\n    entity_table = render(\n        \"<table><tr><td>a &amp; b</td><td>c</td></tr></table>\"\n    )\n    assert \"a & b| c\" in entity_table\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "html2text/__init__.py",
+            "find": "        if not self.code and not self.pre and not entity_char:\n            data = escape_md_section(data, snob=self.escape_snob)\n        self.preceding_data = data\n        self.o(data, puredata=True)\n",
+            "replace": "        if not self.code and not self.pre and not entity_char:\n            data = escape_md_section(data, snob=self.escape_snob)\n        if self.split_next_td:\n            data = data.replace(\"|\", r\"\\|\")\n        self.preceding_data = data\n        self.o(data, puredata=True)\n"
+          }
+        ],
+        "explanation": "Markdown table cell text could contain unescaped pipe characters, which made renderers treat one cell as multiple cells. Table cell data now escapes pipe characters before writing the row while leaving non-table text unchanged."
+      }
+    }
+  ]
+}
