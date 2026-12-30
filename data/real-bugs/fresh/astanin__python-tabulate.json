@@ -1,0 +1,95 @@
+{
+  "repo": "astanin/python-tabulate",
+  "issue": 599,
+  "wish": "The orgtbl format should write a literal pipe in headers and cells as \\vert{}. Now tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"orgtbl\") writes the pipes as they are, so Org reads 3 cells in each row instead of 2.",
+  "slug": "bydwiVgGr74-UonyENvGLdA6",
+  "commitSha": "400a3011637a79a43f72f1ace62b7a8cde69bd44",
+  "result": "coal",
+  "reasons": [
+    "Santa's budget for today is used up, so I stopped."
+  ],
+  "explanation": "Org table cells were not escaping literal pipe characters, so Org parsed them as column separators. The orgtbl path now rewrites string pipes in headers and cells to \\vert{} before widths and padding are calculated.",
+  "seconds": 98,
+  "costUsd": 0.19089,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": false
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from tabulate import tabulate\n\n\ndef test_orgtbl_escapes_literal_pipes_in_headers_and_cells():\n    result = tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"orgtbl\")\n\n    expected = \"\\n\".join(\n        [\n            r\"| x\\vert{}y | z |\",\n            \"|-----------+---|\",\n            r\"| a\\vert{}b | c |\",\n        ]\n    )\n    assert result == expected\n\n\ndef test_still_orgtbl_keeps_nearby_values_unchanged():\n    assert tabulate([[\"ab\", \"c\"]], headers=[\"xy\", \"z\"], tablefmt=\"orgtbl\") == \"\\n\".join(\n        [\n            \"| xy   | z   |\",\n            \"|------+-----|\",\n            \"| ab   | c   |\",\n        ]\n    )\n    assert tabulate([[r\"a\\b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\b | c |\"\n    assert tabulate([[r\"a\\vert{}b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\vert{}b | c |\"\n    assert tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"pipe\") == \"\\n\".join(\n        [\n            r\"| x\\|y   | z   |\",\n            \"|:-------|:----|\",\n            r\"| a\\|b   | c   |\",\n        ]\n    )\n",
+  "diff": "diff --git a/tabulate/__init__.py b/tabulate/__init__.py\nindex 4862df3..6f9e8ab 100644\n--- a/tabulate/__init__.py\n+++ b/tabulate/__init__.py\n@@ -2435,6 +2435,13 @@ def tabulate(\n     if tablefmt == \"rst\":\n         list_of_lists, headers = _rst_escape_first_column(list_of_lists, headers)\n \n+    if tablefmt == \"orgtbl\":\n+        headers = [h.replace(\"|\", r\"\\vert{}\") if isinstance(h, str) else h for h in headers]\n+        list_of_lists = [\n+            [cell.replace(\"|\", r\"\\vert{}\") if isinstance(cell, str) else cell for cell in row]\n+            for row in list_of_lists\n+        ]\n+\n     # PrettyTable formatting does not use any extra padding.\n     # Numbers are not parsed and are treated the same as strings for alignment.\n     # Check if pretty is the format being used and override the defaults so it\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching astanin/python-tabulate.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "That test proved nothing. Trying once more.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "That fix wasn't good enough. Trying once more, from scratch."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\nplugins: platformdirs-4.16.0\ncollecting ... collected 2 items\n\ntest/test_red_to_green.py::test_orgtbl_escapes_literal_pipes_in_headers_and_cells FAILED [ 50%]\ntest/test_red_to_green.py::test_still_orgtbl_keeps_nearby_values_unchanged PASSED [100%]\n\n=================================== FAILURES ===================================\n____________ test_orgtbl_escapes_literal_pipes_in_headers_and_cells ____________\ntest/test_red_to_green.py:14: in test_orgtbl_escapes_literal_pipes_in_headers_and_cells\n    assert result == expected\nE   AssertionError: assert '| x\\\\vert{}y...{}b   | c   |' == '| x\\\\vert{}y...vert{}b | c |'\nE     \nE     - | x\\vert{}y | z |\nE     + | x\\vert{}y   | z   |\nE     ?             ++   ++\nE     - |-----------+---|\nE     + |-------------+-----|\nE     ?  ++               ++\nE     - | a\\vert{}b | c |\nE     + | a\\vert{}b   | c   |\nE     ?             ++    ++\n=========================== short test summary info ============================\nFAILED test/test_red_to_green.py::test_orgtbl_escapes_literal_pipes_in_headers_and_cells - AssertionError: assert '| x\\\\vert{}y...{}b   | c   |' == '| x\\\\vert{}y...vert{}b | c |'\n  \n  - | x\\vert{}y | z |\n  + | x\\vert{}y   | z   |\n  ?             ++   ++\n  - |-----------+---|\n  + |-------------+-----|\n  ?  ++               ++\n  - | a\\vert{}b | c |\n  + | a\\vert{}b   | c   |\n  ?             ++    ++\n========================= 1 failed, 1 passed in 0.04s ==========================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "orgtbl rows use pipe as the cell delimiter, so literal pipes in header and cell text must be escaped to keep Org from splitting one value into multiple cells.",
+        "test_code": "from tabulate import tabulate\n\n\ndef test_orgtbl_escapes_literal_pipes_in_headers_and_cells():\n    result = tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"orgtbl\")\n\n    expected = \"\\n\".join(\n        [\n            \"| x\\\\vert{}y | z |\",\n            \"|-----------+---|\",\n            \"| a\\\\vert{}b | c |\",\n        ]\n    )\n    assert result == expected\n\n\ndef test_still_orgtbl_keeps_nearby_values_unchanged():\n    assert tabulate([[\"ab\", \"c\"]], headers=[\"xy\", \"z\"], tablefmt=\"orgtbl\") == \"\\n\".join(\n        [\n            \"| xy | z |\",\n            \"|----+---|\",\n            \"| ab | c |\",\n        ]\n    )\n    assert tabulate([[r\"a\\b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\b | c |\"\n    assert tabulate([[r\"a\\vert{}b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\vert{}b | c |\"\n    assert tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"pipe\") == \"\\n\".join(\n        [\n            r\"| x\\|y   | z   |\",\n            \"|:-------|:----|\",\n            r\"| a\\|b   | c   |\",\n        ]\n    )\n"
+      }
+    },
+    {
+      "step": "red-test-retry",
+      "answer": {
+        "can_prove": true,
+        "why": "The orgtbl formatter currently leaves literal pipe characters unescaped in headers and cells, which makes Org parse extra columns.",
+        "test_code": "from tabulate import tabulate\n\n\ndef test_orgtbl_escapes_literal_pipes_in_headers_and_cells():\n    result = tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"orgtbl\")\n\n    expected = \"\\n\".join(\n        [\n            r\"| x\\vert{}y | z |\",\n            \"|-----------+---|\",\n            r\"| a\\vert{}b | c |\",\n        ]\n    )\n    assert result == expected\n\n\ndef test_still_orgtbl_keeps_nearby_values_unchanged():\n    assert tabulate([[\"ab\", \"c\"]], headers=[\"xy\", \"z\"], tablefmt=\"orgtbl\") == \"\\n\".join(\n        [\n            \"| xy   | z   |\",\n            \"|------+-----|\",\n            \"| ab   | c   |\",\n        ]\n    )\n    assert tabulate([[r\"a\\b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\b | c |\"\n    assert tabulate([[r\"a\\vert{}b\", \"c\"]], tablefmt=\"orgtbl\") == r\"| a\\vert{}b | c |\"\n    assert tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"pipe\") == \"\\n\".join(\n        [\n            r\"| x\\|y   | z   |\",\n            \"|:-------|:----|\",\n            r\"| a\\|b   | c   |\",\n        ]\n    )\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "tabulate/__init__.py",
+            "find": "    # empty values in the first column of RST tables should be escaped (issue #82)\n    # \"\" should be escaped as \"\\\\ \" or \"..\"\n    if tablefmt == \"rst\":\n        list_of_lists, headers = _rst_escape_first_column(list_of_lists, headers)\n\n    # PrettyTable formatting does not use any extra padding.",
+            "replace": "    # empty values in the first column of RST tables should be escaped (issue #82)\n    # \"\" should be escaped as \"\\\\ \" or \"..\"\n    if tablefmt == \"rst\":\n        list_of_lists, headers = _rst_escape_first_column(list_of_lists, headers)\n\n    if tablefmt == \"orgtbl\":\n        headers = [h.replace(\"|\", r\"\\vert{}\") if isinstance(h, str) else h for h in headers]\n        list_of_lists = [\n            [cell.replace(\"|\", r\"\\vert{}\") if isinstance(cell, str) else cell for cell in row]\n            for row in list_of_lists\n        ]\n\n    # PrettyTable formatting does not use any extra padding."
+          }
+        ],
+        "explanation": "Org table cells were not escaping literal pipe characters, so Org parsed them as column separators. The orgtbl path now rewrites string pipes in headers and cells to \\vert{} before widths and padding are calculated."
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "repo": "mahmoud/boltons",
+  "issue": 800,
+  "wish": "IndexedSet().pop() with no argument on an empty set raises IndexError. It should raise KeyError, like Python's built-in set does.",
+  "slug": "3XPMyo9MmQQDaibR6fXHqT5g",
+  "commitSha": "d31d821d56c8f7756af9c30a864077f2e5855321",
+  "result": "coal",
+  "reasons": [
+    "Santa's budget for today is used up, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 40,
+  "costUsd": 0.06433,
+  "calls": 1,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nfrom boltons.setutils import IndexedSet\n\n\ndef test_indexed_set_empty_pop_without_index_raises_key_error():\n    with pytest.raises(KeyError):\n        IndexedSet().pop()\n\n\ndef test_still_indexed_set_pop_nearby_behaviors():\n    s = IndexedSet([1, 2, 3])\n    assert s.pop() == 3\n    assert list(s) == [1, 2]\n\n    s = IndexedSet([1, 2, 3])\n    assert s.pop(-1) == 3\n    assert list(s) == [1, 2]\n\n    s = IndexedSet([1, 2, 3])\n    assert s.pop(0) == 1\n    assert list(s) == [2, 3]\n\n    with pytest.raises(IndexError):\n        IndexedSet().pop(0)\n\n    with pytest.raises(TypeError):\n        IndexedSet([1]).pop('0')\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching mahmoud/boltons.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 2 items\n\ntests/test_red_to_green.py::test_indexed_set_empty_pop_without_index_raises_key_error FAILED [ 50%]\ntests/test_red_to_green.py::test_still_indexed_set_pop_nearby_behaviors PASSED [100%]\n\n=================================== FAILURES ===================================\n__________ test_indexed_set_empty_pop_without_index_raises_key_error ___________\ntests/test_red_to_green.py:8: in test_indexed_set_empty_pop_without_index_raises_key_error\n    IndexedSet().pop()\nboltons/setutils.py:466: in pop\n    ret = self.item_list.pop()\n          ^^^^^^^^^^^^^^^^^^^^\nE   IndexError: pop from empty list\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_indexed_set_empty_pop_without_index_raises_key_error - IndexError: pop from empty list\n========================= 1 failed, 1 passed in 0.07s ==========================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "IndexedSet.pop() currently lets list.pop() raise IndexError on an empty set when called without an index, but it should match set.pop() and raise KeyError.",
+        "test_code": "import pytest\n\nfrom boltons.setutils import IndexedSet\n\n\ndef test_indexed_set_empty_pop_without_index_raises_key_error():\n    with pytest.raises(KeyError):\n        IndexedSet().pop()\n\n\ndef test_still_indexed_set_pop_nearby_behaviors():\n    s = IndexedSet([1, 2, 3])\n    assert s.pop() == 3\n    assert list(s) == [1, 2]\n\n    s = IndexedSet([1, 2, 3])\n    assert s.pop(-1) == 3\n    assert list(s) == [1, 2]\n\n    s = IndexedSet([1, 2, 3])\n    assert s.pop(0) == 1\n    assert list(s) == [2, 3]\n\n    with pytest.raises(IndexError):\n        IndexedSet().pop(0)\n\n    with pytest.raises(TypeError):\n        IndexedSet([1]).pop('0')\n"
+      }
+    }
+  ]
+}
