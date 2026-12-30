@@ -1,5 +1,5 @@
 // Runs Santa on every bug in data/real-bugs.json and writes down what happened, gift or coal.
-// Usage: npm run real-bugs -- <round name> [repo ...]
+// Usage: npm run real-bugs -- <round name> [repo ...]   The round "fresh" uses data/fresh-bugs.json.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ledgerFor } from "../lib/budget";
 import { pool } from "../lib/db";
@@ -8,10 +8,11 @@ import { openAiAsk } from "../lib/santa/model";
 import { checkWish } from "../lib/santa/wish";
 
 const [round, ...only] = process.argv.slice(2);
+const list = round === "fresh" ? "data/fresh-bugs.json" : "data/real-bugs.json";
 if (!round) throw new Error("Name this round, for example: first");
 const folder = `data/real-bugs/${round}`;
 mkdirSync(folder, { recursive: true });
-const bugs = (JSON.parse(readFileSync("data/real-bugs.json", "utf8")) as { repo: string; issue: number; wish: string }[])
+const bugs = (JSON.parse(readFileSync(list, "utf8")) as { repo: string; issue: number; wish: string }[])
   .filter((b) => only.length === 0 || only.includes(b.repo));
 
 async function tryOne(bug: (typeof bugs)[number]) {

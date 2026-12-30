@@ -1,0 +1,6 @@
+[
+  { "repo": "SethMMorton/natsort", "issue": 225, "wish": "ns.PRESORT ignores the key function when it breaks ties. With data = [(\"a\", \"a1\"), (\"b\", \"a01\")], natsorted(data, key=itemgetter(1), alg=ns.PRESORT) returns [(\"a\", \"a1\"), (\"b\", \"a01\")]. It should return [(\"b\", \"a01\"), (\"a\", \"a1\")], the same order as sorting the key values directly with PRESORT." },
+  { "repo": "pytoolz/toolz", "issue": 626, "wish": "tail(0, seq) should return an empty result, but tail(0, [10, 20, 30]) returns the whole list. With an iterator, tail(0, iter([10, 20, 30])) is already empty." },
+  { "repo": "astanin/python-tabulate", "issue": 599, "wish": "The orgtbl format should write a literal pipe in headers and cells as \\vert{}. Now tabulate([[\"a|b\", \"c\"]], headers=[\"x|y\", \"z\"], tablefmt=\"orgtbl\") writes the pipes as they are, so Org reads 3 cells in each row instead of 2." },
+  { "repo": "mahmoud/boltons", "issue": 800, "wish": "IndexedSet().pop() with no argument on an empty set raises IndexError. It should raise KeyError, like Python's built-in set does." }
+]
