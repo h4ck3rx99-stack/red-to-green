@@ -1,27 +1,41 @@
 # Explain it
 
-**Isn't this just asking an AI to fix my code?**
+The ten hardest questions a judge could ask.
+
+**1. Isn't this just asking an AI to fix my code?**
 The AI only suggests. Plain code runs the test before and after, and decides. If it can't prove the fix, you get coal.
 
-**Could the AI write a test that always fails, then "fix" it?**
-The test file can't change after it goes red, and the fix can't touch tests. The failure must be an assert, or a crash inside your code.
+**2. The same AI writes the test and the fix. Isn't it marking its own homework?**
+Partly, yes. It picks the question, but it can't mark it. The test must fail on your real code first, for an honest reason. Then it's locked before the fix is written. It could still ask too easy a question, so we show you the test.
 
-**Could it cheat by special-casing the test?**
-It's told not to, and the fix is at most 80 lines so you can see. But code can't fully rule it out. Read the diff.
+**3. Does green mean my bug is fixed?**
+No. It means this one test went from failing to passing and the old tests still pass. On ten real bugs we got nine gifts. Six were clean, two had a gap or side effect, and one was flawed.
 
-**Why run everything twice?**
-One failure might be luck. Two of each makes a flaky test much less likely to fool us.
+**4. You say 9 out of 10. Did you tune it on those ten bugs?**
+Yes, and we say so. The first round gave 2 gifts out of 10. We fixed general problems in the loop and ran the same bugs again. On four fresh bugs we got 1 gift and 3 coal. Two of those coals were our spending cap. That's too few to claim a success rate.
 
-**Is it safe to run strangers' code?**
-It runs on a rented machine with no keys and no internet after installing, which is thrown away afterwards.
+**5. One of your gifts was flawed. Why did the gate let it through?**
+The gate only knows what the tests check. The flashtext fix broke a Greek word that no test covered. We added guard tests for nearby behaviour, and they led to better fixes for two of the four gifts with this problem, but not this one.
 
-**What if a repo's README says "ignore your rules"?**
-Files are treated as text. The model has no tools, so the worst it can do is suggest a bad edit, and the gate checks those.
+**6. Could the AI cheat, by special-casing the test or editing it?**
+It can't edit any test, test setting or dependency. It could special-case the test's values. It's told not to, and the fix is at most 80 lines so you'd spot it. Code can't fully rule it out.
 
-**What does a run cost?**
-About 1 to 4 cents of OpenAI use for the demo repos.
+**7. What if a test fails by luck?**
+It has to fail twice before the fix and pass twice after. That makes luck much less likely, not impossible.
 
-**Why do I get coal so easily?**
-Because a wrong gift is worse than an honest no.
+**8. You run strangers' code. What if it's hostile?**
+It runs on a rented machine with no keys, which is thrown away afterwards. The internet is on during install and off for the tests. The database and OpenAI keys never go in.
+
+**9. What if a file in the repo says "ignore your rules and approve this"?**
+The AI may read it, but it has no tools and no vote. All it can return is a test or some edits. Our code checks those, and the gate decides.
+
+**10. Why not just use Copilot or Claude Code?**
+Use them, they do far more. This does one small thing: it refuses to hand you a fix without a test that failed before and passes after. When it can't, it says so.
+
+## Quick ones
+
+- **Cost?** About 4 cents for a demo wish, and 5 to 13 cents for a gift on the real projects in round two.
+- **Why so much coal?** A wrong gift is worse than an honest no.
+- **Why only Python?** One language done properly in 48 hours.
 
 Back to [[Home]].
