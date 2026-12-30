@@ -47,10 +47,10 @@ export async function claimRun(wish: Wish, ip: string): Promise<{ response: Star
       );
       const { mine, today, active } = rows[0]!;
       if ((await spentUsd()) >= totalBudget() || !(today < daily)) {
-        return { response: refuse("Santa has used up today's workshop time. These gifts were recorded earlier, and they're real.") };
+        return { response: refuse("Santa has used up the workshop time for now, so no new wishes.") };
       }
-      if (mine >= PER_IP_PER_DAY) return { response: refuse(`That's ${PER_IP_PER_DAY} wishes from you today, which is the limit. Come back tomorrow, or open one of these.`) };
-      if (active >= AT_ONCE) return { response: refuse("The workshop is full right now. Try again in a few minutes, or open one of these.") };
+      if (mine >= PER_IP_PER_DAY) return { response: refuse(`That's ${PER_IP_PER_DAY} wishes from you today, which is the limit. Come back tomorrow.`) };
+      if (active >= AT_ONCE) return { response: refuse("The workshop is full right now. Try again in a few minutes.") };
       const slug = newSlug();
       const row = await db.query<{ id: string }>(
         "insert into runs (slug, repo, wish, ip_hash) values ($1, $2, $3, $4) returning id",
@@ -60,7 +60,7 @@ export async function claimRun(wish: Wish, ip: string): Promise<{ response: Star
     });
   } catch (error) {
     console.error("Could not start a run:", error instanceof Error ? error.message : "unknown error");
-    return { response: refuse("The workshop is closed for a moment. Here are some gifts from earlier.") };
+    return { response: refuse("The workshop is closed for a moment. Try again soon.") };
   }
 }
 
