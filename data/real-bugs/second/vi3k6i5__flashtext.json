@@ -1,0 +1,92 @@
+{
+  "repo": "vi3k6i5/flashtext",
+  "issue": 119,
+  "wish": "With case_sensitive=False, extract_keywords(text, span_info=True) returns the wrong span when the text has a character like \"İ\" before the match. For 'İ I love big Apple and Bay Area.' the span of 'Bay Area' is off by one, so text[start:end] gives 'ay Area.'.",
+  "slug": "fE0TIw8sCDZgm78HAQUTnrIl",
+  "commitSha": "f49274459bc9879789c6e6bb64bf05af755de0b3",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Case-insensitive matching lowercased the search text, and some characters lowercase to multiple code points so span offsets no longer matched the original text. The extractor now keeps a map from lowercased characters back to original positions and uses it when returning spans.",
+  "seconds": 52,
+  "costUsd": 0.086885,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_info_uses_original_text_offsets_after_dotted_i():\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword(\"Bay Area\")\n\n    text = \"İ I love big Apple and Bay Area.\"\n\n    extracted = keyword_processor.extract_keywords(text, span_info=True)\n\n    assert extracted == [(\"Bay Area\", 23, 31)]\n    keyword, start, end = extracted[0]\n    assert text[start:end] == keyword\n",
+  "diff": "diff --git a/flashtext/keyword.py b/flashtext/keyword.py\nindex b5cb1d1..1989dd5 100644\n--- a/flashtext/keyword.py\n+++ b/flashtext/keyword.py\n@@ -476,7 +476,14 @@ class KeywordProcessor(object):\n             # if sentence is empty or none just return empty list\n             return keywords_extracted\n         if not self.case_sensitive:\n-            sentence = sentence.lower()\n+            original_sentence = sentence\n+            lowered_chars = []\n+            lowered_char_indices = []\n+            for idx, char in enumerate(sentence):\n+                lowered_char = char.lower()\n+                lowered_chars.append(lowered_char)\n+                lowered_char_indices.extend([idx] * len(lowered_char))\n+            sentence = ''.join(lowered_chars)\n         current_dict = self.keyword_trie_dict\n         sequence_start_pos = 0\n         sequence_end_pos = 0\n@@ -538,7 +545,14 @@ class KeywordProcessor(object):\n                             idx = sequence_end_pos\n                     current_dict = self.keyword_trie_dict\n                     if longest_sequence_found:\n-                        keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n+                        if not self.case_sensitive:\n+                            keywords_extracted.append((\n+                                longest_sequence_found,\n+                                lowered_char_indices[sequence_start_pos],\n+                                lowered_char_indices[idx - 1] + 1,\n+                            ))\n+                        else:\n+                            keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n                         curr_cost = max_cost\n                     reset_current_dict = True\n                 else:\n@@ -572,7 +586,14 @@ class KeywordProcessor(object):\n             if idx + 1 >= sentence_len:\n                 if self._keyword in current_dict:\n                     sequence_found = current_dict[self._keyword]\n-                    keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))\n+                    if not self.case_sensitive:\n+                        keywords_extracted.append((\n+                            sequence_found,\n+                            lowered_char_indices[sequence_start_pos],\n+                            len(original_sentence),\n+                        ))\n+                    else:\n+                        keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))\n             idx += 1\n             if reset_current_dict:\n                 reset_current_dict = False\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching vi3k6i5/flashtext.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The test reproduces the reported span shift when case-insensitive extraction lowercases a preceding Turkish dotted capital I.",
+        "test_code": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_info_uses_original_text_offsets_after_dotted_i():\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword(\"Bay Area\")\n\n    text = \"İ I love big Apple and Bay Area.\"\n\n    extracted = keyword_processor.extract_keywords(text, span_info=True)\n\n    assert extracted == [(\"Bay Area\", 23, 31)]\n    keyword, start, end = extracted[0]\n    assert text[start:end] == keyword\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "flashtext/keyword.py",
+            "find": "        if not self.case_sensitive:\n            sentence = sentence.lower()\n        current_dict = self.keyword_trie_dict",
+            "replace": "        if not self.case_sensitive:\n            original_sentence = sentence\n            lowered_chars = []\n            lowered_char_indices = []\n            for idx, char in enumerate(sentence):\n                lowered_char = char.lower()\n                lowered_chars.append(lowered_char)\n                lowered_char_indices.extend([idx] * len(lowered_char))\n            sentence = ''.join(lowered_chars)\n        current_dict = self.keyword_trie_dict"
+          },
+          {
+            "path": "flashtext/keyword.py",
+            "find": "                    if longest_sequence_found:\n                        keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n                        curr_cost = max_cost",
+            "replace": "                    if longest_sequence_found:\n                        if not self.case_sensitive:\n                            keywords_extracted.append((\n                                longest_sequence_found,\n                                lowered_char_indices[sequence_start_pos],\n                                lowered_char_indices[idx - 1] + 1,\n                            ))\n                        else:\n                            keywords_extracted.append((longest_sequence_found, sequence_start_pos, idx))\n                        curr_cost = max_cost"
+          },
+          {
+            "path": "flashtext/keyword.py",
+            "find": "                if self._keyword in current_dict:\n                    sequence_found = current_dict[self._keyword]\n                    keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))",
+            "replace": "                if self._keyword in current_dict:\n                    sequence_found = current_dict[self._keyword]\n                    if not self.case_sensitive:\n                        keywords_extracted.append((\n                            sequence_found,\n                            lowered_char_indices[sequence_start_pos],\n                            len(original_sentence),\n                        ))\n                    else:\n                        keywords_extracted.append((sequence_found, sequence_start_pos, sentence_len))"
+          }
+        ],
+        "explanation": "Case-insensitive matching lowercased the search text, and some characters lowercase to multiple code points so span offsets no longer matched the original text. The extractor now keeps a map from lowercased characters back to original positions and uses it when returning spans."
+      }
+    }
+  ]
+}

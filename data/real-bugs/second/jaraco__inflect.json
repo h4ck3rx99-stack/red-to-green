@@ -1,0 +1,87 @@
+{
+  "repo": "jaraco/inflect",
+  "issue": 332,
+  "wish": "a() should use \"an\" before numbers that start with a vowel sound. engine.a(\"8GB drive\") returns \"a 8GB drive\" and engine.a(\"11th hour\") returns \"a 11th hour\". They should be \"an 8GB drive\" and \"an 11th hour\". The same goes for 18 and 80 to 89, and for codes like \"X86 chip\" and \"M16 rifle\".",
+  "slug": "IrYROVsOyf0DE1hyyfS2E61n",
+  "commitSha": "2084a52769175d8159474779f7cfa71f08f2f911",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "The article chooser had no rule for numeric strings or letter-number codes that begin with vowel sounds. Added a numeric vowel-sound pattern and included it before the general consonant fallback.",
+  "seconds": 65,
+  "costUsd": 0.11314,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nimport inflect\n\n\n@pytest.mark.parametrize(\n    (\"phrase\", \"expected\"),\n    (\n        (\"8GB drive\", \"an 8GB drive\"),\n        (\"11th hour\", \"an 11th hour\"),\n        (\"18 holes\", \"an 18 holes\"),\n        (\"80s song\", \"an 80s song\"),\n        (\"81-page report\", \"an 81-page report\"),\n        (\"89-year-old bottle\", \"an 89-year-old bottle\"),\n        (\"X86 chip\", \"an X86 chip\"),\n        (\"M16 rifle\", \"an M16 rifle\"),\n    ),\n)\ndef test_a_uses_an_before_numeric_vowel_sounds(phrase, expected):\n    assert inflect.engine().a(phrase) == expected\n",
+  "diff": "diff --git a/inflect/__init__.py b/inflect/__init__.py\nindex 500b5be..cd48165 100644\n--- a/inflect/__init__.py\n+++ b/inflect/__init__.py\n@@ -1879,6 +1879,8 @@ A_ordinal_an = re.compile(r\"^([aefhilmnorsx]-?th)\", re.IGNORECASE)\n \n A_ordinal_a = re.compile(r\"^([bcdgjkpqtuvwyz]-?th)\", re.IGNORECASE)\n \n+A_numeric_an = re.compile(r\"^(?:8|11|18|[fhlmnrsx]\\d)\", re.IGNORECASE)\n+\n \n # NUMERICAL INFLECTIONS\n \n@@ -3620,6 +3622,8 @@ class engine:\n         # HANDLE ORDINAL FORMS\n         (A_ordinal_a, \"a\"),\n         (A_ordinal_an, \"an\"),\n+        # HANDLE NUMERIC FORMS\n+        (A_numeric_an, \"an\"),\n         # HANDLE SPECIAL CASES\n         (A_explicit_an, \"an\"),\n         (SPECIAL_AN, \"an\"),\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching jaraco/inflect.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The indefinite article logic can be tested directly through the public engine.a method for the numeric and alphanumeric examples named in the bug report.",
+        "test_code": "import pytest\n\nimport inflect\n\n\n@pytest.mark.parametrize(\n    (\"phrase\", \"expected\"),\n    (\n        (\"8GB drive\", \"an 8GB drive\"),\n        (\"11th hour\", \"an 11th hour\"),\n        (\"18 holes\", \"an 18 holes\"),\n        (\"80s song\", \"an 80s song\"),\n        (\"81-page report\", \"an 81-page report\"),\n        (\"89-year-old bottle\", \"an 89-year-old bottle\"),\n        (\"X86 chip\", \"an X86 chip\"),\n        (\"M16 rifle\", \"an M16 rifle\"),\n    ),\n)\ndef test_a_uses_an_before_numeric_vowel_sounds(phrase, expected):\n    assert inflect.engine().a(phrase) == expected\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "inflect/__init__.py",
+            "find": "A_ordinal_an = re.compile(r\"^([aefhilmnorsx]-?th)\", re.IGNORECASE)\n\nA_ordinal_a = re.compile(r\"^([bcdgjkpqtuvwyz]-?th)\", re.IGNORECASE)\n",
+            "replace": "A_ordinal_an = re.compile(r\"^([aefhilmnorsx]-?th)\", re.IGNORECASE)\n\nA_ordinal_a = re.compile(r\"^([bcdgjkpqtuvwyz]-?th)\", re.IGNORECASE)\n\nA_numeric_an = re.compile(r\"^(?:8|11|18|[fhlmnrsx]\\d)\", re.IGNORECASE)\n"
+          },
+          {
+            "path": "inflect/__init__.py",
+            "find": "        # HANDLE ORDINAL FORMS\n        (A_ordinal_a, \"a\"),\n        (A_ordinal_an, \"an\"),\n        # HANDLE SPECIAL CASES\n",
+            "replace": "        # HANDLE ORDINAL FORMS\n        (A_ordinal_a, \"a\"),\n        (A_ordinal_an, \"an\"),\n        # HANDLE NUMERIC FORMS\n        (A_numeric_an, \"an\"),\n        # HANDLE SPECIAL CASES\n"
+          }
+        ],
+        "explanation": "The article chooser had no rule for numeric strings or letter-number codes that begin with vowel sounds. Added a numeric vowel-sound pattern and included it before the general consonant fallback."
+      }
+    }
+  ]
+}

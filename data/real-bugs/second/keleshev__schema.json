@@ -1,0 +1,103 @@
+{
+  "repo": "keleshev/schema",
+  "issue": 312,
+  "wish": "A Schema with two tuple keys, ('map_point', 'to', 'map_polygon') and ('map_polygon', 'to', 'map_polygon'), raises SchemaMissingKeyError for the second key when I validate a dict that contains exactly those two keys. It should pass.",
+  "slug": "Yhh1lINYSx8OuzXqsL3ALPZn",
+  "commitSha": "310a1239b62f500284ce3bd91b7dabf70467f23e",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Tuple dict keys were being treated as iterable schemas, so one tuple key could incorrectly match another. Literal validation now performs literal equality, and tuple dictionary keys are validated literally.",
+  "seconds": 76,
+  "costUsd": 0.128243,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from schema import Schema\n\n\ndef test_schema_accepts_two_distinct_tuple_literal_keys():\n    schema = Schema(\n        {\n            (\"map_point\", \"to\", \"map_polygon\"): object,\n            (\"map_polygon\", \"to\", \"map_polygon\"): object,\n        }\n    )\n    data = {\n        (\"map_point\", \"to\", \"map_polygon\"): \"point-to-polygon\",\n        (\"map_polygon\", \"to\", \"map_polygon\"): \"polygon-to-polygon\",\n    }\n\n    assert schema.validate(data) == data\n",
+  "diff": "diff --git a/schema/__init__.py b/schema/__init__.py\nindex 10d6e8a..76ae2f4 100644\n--- a/schema/__init__.py\n+++ b/schema/__init__.py\n@@ -441,7 +441,11 @@ class Schema(object):\n         i: bool = self._ignore_extra_keys\n \n         if isinstance(s, Literal):\n-            s = s.schema\n+            if s.schema == data:\n+                return data\n+            message = \"%r does not match %r\" % (s.schema, data)\n+            message = self._prepend_schema_name(message)\n+            raise SchemaError(message, e.format(data) if e else None)\n \n         flavor = _priority(s)\n         if flavor == ITERABLE:\n@@ -471,7 +475,8 @@ class Schema(object):\n                     for skey in sorted_skeys:\n                         svalue = s[skey]\n                         try:\n-                            nkey = Schema(skey, error=e).validate(key, **kwargs)\n+                            key_schema = Literal(skey) if type(skey) is tuple else skey\n+                            nkey = Schema(key_schema, error=e).validate(key, **kwargs)\n                         except SchemaError as x:\n                             # If the rejecting key schema carries a custom error,\n                             # remember it in case this data key is reported as wrong.\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching keleshev/schema.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "That fix wasn't good enough. Trying once more, from scratch.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Tuple literal dictionary keys are currently treated like iterable schemas, so one tuple key can incorrectly consume another and leave the real required key uncovered.",
+        "test_code": "from schema import Schema\n\n\ndef test_schema_accepts_two_distinct_tuple_literal_keys():\n    schema = Schema(\n        {\n            (\"map_point\", \"to\", \"map_polygon\"): object,\n            (\"map_polygon\", \"to\", \"map_polygon\"): object,\n        }\n    )\n    data = {\n        (\"map_point\", \"to\", \"map_polygon\"): \"point-to-polygon\",\n        (\"map_polygon\", \"to\", \"map_polygon\"): \"polygon-to-polygon\",\n    }\n\n    assert schema.validate(data) == data\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "schema/__init__.py",
+            "find": "                        try:\n                            nkey = Schema(skey, error=e).validate(key, **kwargs)\n                        except SchemaError as x:",
+            "replace": "                        try:\n                            key_schema = Literal(skey) if type(skey) is tuple else skey\n                            nkey = Schema(key_schema, error=e).validate(key, **kwargs)\n                        except SchemaError as x:"
+          }
+        ],
+        "explanation": "Tuple dictionary keys were being treated as iterable schemas, so one tuple key could incorrectly match another tuple with overlapping elements. Tuple keys are now validated as literal keys during dict-key matching."
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "schema/__init__.py",
+            "find": "        if isinstance(s, Literal):\n            s = s.schema\n\n        flavor = _priority(s)",
+            "replace": "        if isinstance(s, Literal):\n            if s.schema == data:\n                return data\n            message = \"%r does not match %r\" % (s.schema, data)\n            message = self._prepend_schema_name(message)\n            raise SchemaError(message, e.format(data) if e else None)\n\n        flavor = _priority(s)"
+          },
+          {
+            "path": "schema/__init__.py",
+            "find": "                        try:\n                            nkey = Schema(skey, error=e).validate(key, **kwargs)\n                        except SchemaError as x:",
+            "replace": "                        try:\n                            key_schema = Literal(skey) if type(skey) is tuple else skey\n                            nkey = Schema(key_schema, error=e).validate(key, **kwargs)\n                        except SchemaError as x:"
+          }
+        ],
+        "explanation": "Tuple dict keys were being treated as iterable schemas, so one tuple key could incorrectly match another. Literal validation now performs literal equality, and tuple dictionary keys are validated literally."
+      }
+    }
+  ]
+}

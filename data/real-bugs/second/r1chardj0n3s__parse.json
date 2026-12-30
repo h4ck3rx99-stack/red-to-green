@@ -1,0 +1,82 @@
+{
+  "repo": "r1chardj0n3s/parse",
+  "issue": 318,
+  "wish": "The {:e} format should parse scientific notation without a decimal point. parse.parse(\"{:e}\", \"1e5\") returns None, and so do \"1e-10\", \"1E5\" and \"-2e+3\". \"1.5e5\" works, and {:g} already parses \"1e5\".",
+  "slug": "YL9BvdrZpZc8bUJJMBAiey_C",
+  "commitSha": "f2cddeb909f09fae7b9c5680339fee648a87b2ef",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "The {:e} regex required a decimal point before the exponent, so values like 1e5 did not match. The exponent pattern now accepts integer mantissas as well as decimal mantissas.",
+  "seconds": 44,
+  "costUsd": 0.091105,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import parse\n\n\ndef test_scientific_e_format_accepts_exponent_without_decimal_point():\n    examples = [\n        (\"1e5\", 1e5),\n        (\"1e-10\", 1e-10),\n        (\"1E5\", 1e5),\n        (\"-2e+3\", -2e3),\n    ]\n\n    for text, expected in examples:\n        result = parse.parse(\"{:e}\", text)\n        assert result is not None, text\n        assert result.fixed[0] == expected\n",
+  "diff": "diff --git a/parse/__init__.py b/parse/__init__.py\nindex 6a3844a..c9154c4 100644\n--- a/parse/__init__.py\n+++ b/parse/__init__.py\n@@ -756,7 +756,7 @@ class Parser(object):\n                 s = r\"(?:\\d*\\.\\d+|nan|NAN|inf|INF)\"\n             conv[group] = convert_first(float if type == \"f\" else Decimal)\n         elif type in (\"e\", \"E\"):\n-            s = r\"(?:\\d*\\.\\d+[eE][-+]?\\d+|nan|NAN|inf|INF)\"\n+            s = r\"(?:(?:\\d+(?:\\.\\d*)?|\\.\\d+)[eE][-+]?\\d+|nan|NAN|inf|INF)\"\n             conv[group] = convert_first(float)\n         elif type in (\"g\", \"G\"):\n             s = r\"(?:\\d+(\\.\\d+)?([eE][-+]?\\d+)?|nan|NAN|inf|INF)\"\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching r1chardj0n3s/parse.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The existing {:e} regex requires a decimal point before the exponent, so these public parse.parse cases currently return None.",
+        "test_code": "import parse\n\n\ndef test_scientific_e_format_accepts_exponent_without_decimal_point():\n    examples = [\n        (\"1e5\", 1e5),\n        (\"1e-10\", 1e-10),\n        (\"1E5\", 1e5),\n        (\"-2e+3\", -2e3),\n    ]\n\n    for text, expected in examples:\n        result = parse.parse(\"{:e}\", text)\n        assert result is not None, text\n        assert result.fixed[0] == expected\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "parse/__init__.py",
+            "find": "        elif type in (\"e\", \"E\"):\n            s = r\"(?:\\d*\\.\\d+[eE][-+]?\\d+|nan|NAN|inf|INF)\"\n            conv[group] = convert_first(float)",
+            "replace": "        elif type in (\"e\", \"E\"):\n            s = r\"(?:(?:\\d+(?:\\.\\d*)?|\\.\\d+)[eE][-+]?\\d+|nan|NAN|inf|INF)\"\n            conv[group] = convert_first(float)"
+          }
+        ],
+        "explanation": "The {:e} regex required a decimal point before the exponent, so values like 1e5 did not match. The exponent pattern now accepts integer mantissas as well as decimal mantissas."
+      }
+    }
+  ]
+}

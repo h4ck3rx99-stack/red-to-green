@@ -1,0 +1,82 @@
+{
+  "repo": "gweis/isodate",
+  "issue": 125,
+  "wish": "parse_date accepts month 00 and quietly returns January. parse_date(\"1985-00-10\") gives 1985-01-10 and parse_date(\"198500\") gives 1985-01-01. Both should raise ISO8601Error, because months run from 01 to 12.",
+  "slug": "iItTQ_nzkxRsEGZNCD-9SiI-",
+  "commitSha": "17cb25eb7bc3556a68f3f7b241313e9bb8b23760",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Parsed month 00 was treated as false and replaced with the default month. The parser now validates explicit month values and raises ISO8601Error outside 01 through 12.",
+  "seconds": 36,
+  "costUsd": 0.077445,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nfrom isodate import ISO8601Error, parse_date\n\n\n@pytest.mark.parametrize(\"datestring\", [\"1985-00-10\", \"198500\"])\ndef test_parse_date_rejects_zero_month(datestring):\n    with pytest.raises(ISO8601Error):\n        parse_date(datestring)\n",
+  "diff": "diff --git a/src/isodate/isodates.py b/src/isodate/isodates.py\nindex aa432c5..78f6ed9 100644\n--- a/src/isodate/isodates.py\n+++ b/src/isodate/isodates.py\n@@ -177,7 +177,10 @@ def parse_date(\n                 day = defaultday\n             else:\n                 day = int(groups[\"day\"])\n-            return date(sign * int(groups[\"year\"]), int(groups[\"month\"]) or defaultmonth, day)\n+            month = int(groups[\"month\"])\n+            if not 1 <= month <= 12:\n+                raise ISO8601Error(\"Invalid month in ISO 8601 date: %r\" % datestring)\n+            return date(sign * int(groups[\"year\"]), month, day)\n     raise ISO8601Error(\"Unrecognised ISO 8601 date format: %r\" % datestring)\n \n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching gweis/isodate.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "parse_date currently treats a parsed month value of 00 as the default month instead of rejecting it.",
+        "test_code": "import pytest\n\nfrom isodate import ISO8601Error, parse_date\n\n\n@pytest.mark.parametrize(\"datestring\", [\"1985-00-10\", \"198500\"])\ndef test_parse_date_rejects_zero_month(datestring):\n    with pytest.raises(ISO8601Error):\n        parse_date(datestring)\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/isodate/isodates.py",
+            "find": "            # year-, month-, or complete date\n            if \"day\" not in groups or groups[\"day\"] is None:\n                day = defaultday\n            else:\n                day = int(groups[\"day\"])\n            return date(sign * int(groups[\"year\"]), int(groups[\"month\"]) or defaultmonth, day)",
+            "replace": "            # year-, month-, or complete date\n            if \"day\" not in groups or groups[\"day\"] is None:\n                day = defaultday\n            else:\n                day = int(groups[\"day\"])\n            month = int(groups[\"month\"])\n            if not 1 <= month <= 12:\n                raise ISO8601Error(\"Invalid month in ISO 8601 date: %r\" % datestring)\n            return date(sign * int(groups[\"year\"]), month, day)"
+          }
+        ],
+        "explanation": "Parsed month 00 was treated as false and replaced with the default month. The parser now validates explicit month values and raises ISO8601Error outside 01 through 12."
+      }
+    }
+  ]
+}

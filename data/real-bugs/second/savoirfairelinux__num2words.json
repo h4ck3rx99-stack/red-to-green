@@ -1,0 +1,82 @@
+{
+  "repo": "savoirfairelinux/num2words",
+  "issue": 719,
+  "wish": "Catalan ordinals crash on round tens. num2words(30, lang='ca', to='ordinal') raises KeyError: 0, and so do 40, 50, 60, 70, 80 and 90. 20, 21, 99 and 100 work.",
+  "slug": "4d7oMD8y8dwWXtSUnI4z4w29",
+  "commitSha": "07814cb114157f582c40a00119c2e9faba8dcee2",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Catalan ordinal tens tried to look up a zero unit suffix, causing KeyError for round tens. The tens branches now return the base tens ordinal when there is no unit part.",
+  "seconds": 48,
+  "costUsd": 0.114225,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nfrom num2words import num2words\n\n\n@pytest.mark.parametrize(\n    \"number, expected\",\n    [\n        (30, \"trentè\"),\n        (40, \"quarantè\"),\n        (50, \"cinquantè\"),\n        (60, \"seixantè\"),\n        (70, \"setantè\"),\n        (80, \"vuitantè\"),\n        (90, \"norantè\"),\n    ],\n)\ndef test_catalan_round_tens_ordinals_do_not_crash(number, expected):\n    assert num2words(number, lang=\"ca\", to=\"ordinal\") == expected\n",
+  "diff": "diff --git a/num2words/lang_CA.py b/num2words/lang_CA.py\nindex 97d0f29..18bfdc8 100644\n--- a/num2words/lang_CA.py\n+++ b/num2words/lang_CA.py\n@@ -406,11 +406,18 @@ class Num2Word_CA(Num2Word_EU):\n             text = \"%s%s\" % (self.ords[value], self.gender_stem)\n         elif value <= 30:\n             frac = value % 10\n-            text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n+            if frac == 0:\n+                text = \"%s%s\" % (self.ords[value], self.gender_stem)\n+            else:\n+                text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n         elif value < 100:\n             dec = (value // 10) * 10\n-            text = \"%s%s%s%s\" % (self.ords[dec], \"a\",\n-                                 \"-\", self.ords_3[value - dec])\n+            frac = value - dec\n+            if frac == 0:\n+                text = \"%s%s\" % (self.ords[dec], self.gender_stem)\n+            else:\n+                text = \"%s%s%s%s\" % (self.ords[dec], \"a\",\n+                                     \"-\", self.ords_3[frac])\n         elif value == 1e2:\n             text = \"%s%s\" % (self.ords[value], self.gender_stem)\n         elif value < 2e2:\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching savoirfairelinux/num2words.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Catalan ordinal conversion for round tens currently indexes the unit ordinal for 0 and raises KeyError instead of returning the round-ten ordinal word.",
+        "test_code": "import pytest\n\nfrom num2words import num2words\n\n\n@pytest.mark.parametrize(\n    \"number, expected\",\n    [\n        (30, \"trentè\"),\n        (40, \"quarantè\"),\n        (50, \"cinquantè\"),\n        (60, \"seixantè\"),\n        (70, \"setantè\"),\n        (80, \"vuitantè\"),\n        (90, \"norantè\"),\n    ],\n)\ndef test_catalan_round_tens_ordinals_do_not_crash(number, expected):\n    assert num2words(number, lang=\"ca\", to=\"ordinal\") == expected\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "num2words/lang_CA.py",
+            "find": "        elif value <= 30:\n            frac = value % 10\n            text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n        elif value < 100:\n            dec = (value // 10) * 10\n            text = \"%s%s%s%s\" % (self.ords[dec], \"a\",\n                                 \"-\", self.ords_3[value - dec])",
+            "replace": "        elif value <= 30:\n            frac = value % 10\n            if frac == 0:\n                text = \"%s%s\" % (self.ords[value], self.gender_stem)\n            else:\n                text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n        elif value < 100:\n            dec = (value // 10) * 10\n            frac = value - dec\n            if frac == 0:\n                text = \"%s%s\" % (self.ords[dec], self.gender_stem)\n            else:\n                text = \"%s%s%s%s\" % (self.ords[dec], \"a\",\n                                     \"-\", self.ords_3[frac])"
+          }
+        ],
+        "explanation": "Catalan ordinal tens tried to look up a zero unit suffix, causing KeyError for round tens. The tens branches now return the base tens ordinal when there is no unit part."
+      }
+    }
+  ]
+}

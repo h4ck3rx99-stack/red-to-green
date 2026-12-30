@@ -1,0 +1,57 @@
+{
+  "repo": "andialbrecht/sqlparse",
+  "issue": 885,
+  "wish": "sqlparse.format(\"( AS )\", strip_whitespace=True) crashes with IndexError: list index out of range. It should format the text without crashing.",
+  "slug": "FjOGm_-Gf-44-K84pj2tRQTZ",
+  "commitSha": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+  "result": "coal",
+  "reasons": [
+    "I couldn't make the bug happen, so I can't claim I fixed it."
+  ],
+  "explanation": null,
+  "seconds": 36,
+  "costUsd": 0.065163,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": false
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": false
+    }
+  ],
+  "testCode": "import sqlparse\n\n\ndef test_format_strip_whitespace_parenthesized_as_does_not_crash():\n    assert sqlparse.format(\"( AS )\", strip_whitespace=True) == \"(AS)\"\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching andialbrecht/sqlparse.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "That test proved nothing. Trying once more.",
+    "I looked for something to prove: The exact public call from the wish already passes without crashing in the provided run, so a regression test would not be red against this code."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\nplugins: platformdirs-4.16.0, anyio-4.17.0\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_format_strip_whitespace_parenthesized_as_does_not_crash PASSED [100%]\n\n============================== 1 passed in 0.07s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The wish gives a concrete public call that currently raises IndexError, so a regression test can assert it formats successfully with whitespace stripped.",
+        "test_code": "import sqlparse\n\n\ndef test_format_strip_whitespace_parenthesized_as_does_not_crash():\n    assert sqlparse.format(\"( AS )\", strip_whitespace=True) == \"(AS)\"\n"
+      }
+    },
+    {
+      "step": "red-test-retry",
+      "answer": {
+        "can_prove": false,
+        "why": "The exact public call from the wish already passes without crashing in the provided run, so a regression test would not be red against this code.",
+        "test_code": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "repo": "mewwts/addict",
+  "issue": 155,
+  "wish": "to_dict() should convert every nested Dict back to a plain dict, including inside lists of lists. With Dict({'list': [[{'d': 1}]]}).to_dict(), the innermost value is still an addict Dict.",
+  "slug": "xjx1a35CWOMfNpzamKHRcd93",
+  "commitSha": "75284f9593dfb929cadd900aff9e35e7c7aec54b",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "to_dict only converted Dict values one list or tuple level deep, so nested sequences could still contain Dict instances. It now recursively converts Dict values inside lists and tuples at any depth.",
+  "seconds": 37,
+  "costUsd": 0.046245,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from addict import Dict\n\n\ndef test_to_dict_converts_dicts_inside_nested_lists_to_plain_dicts():\n    converted = Dict({'list': [[{'d': 1}]]}).to_dict()\n\n    assert converted == {'list': [[{'d': 1}]]}\n    assert type(converted) is dict\n    assert type(converted['list'][0][0]) is dict\n",
+  "diff": "diff --git a/addict/addict.py b/addict/addict.py\nindex 55e02d1..0e1d3e9 100644\n--- a/addict/addict.py\n+++ b/addict/addict.py\n@@ -75,16 +75,17 @@ class Dict(dict):\n         del self[name]\n \n     def to_dict(self):\n-        base = {}\n-        for key, value in self.items():\n+        def unhook(value):\n             if isinstance(value, type(self)):\n-                base[key] = value.to_dict()\n+                return value.to_dict()\n             elif isinstance(value, (list, tuple)):\n-                base[key] = type(value)(\n-                    item.to_dict() if isinstance(item, type(self)) else\n-                    item for item in value)\n+                return type(value)(unhook(item) for item in value)\n             else:\n-                base[key] = value\n+                return value\n+\n+        base = {}\n+        for key, value in self.items():\n+            base[key] = unhook(value)\n         return base\n \n     def copy(self):\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching mewwts/addict.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "to_dict() currently only converts Dict objects one sequence level deep, so a Dict inside a nested list remains an addict Dict.",
+        "test_code": "from addict import Dict\n\n\ndef test_to_dict_converts_dicts_inside_nested_lists_to_plain_dicts():\n    converted = Dict({'list': [[{'d': 1}]]}).to_dict()\n\n    assert converted == {'list': [[{'d': 1}]]}\n    assert type(converted) is dict\n    assert type(converted['list'][0][0]) is dict\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "addict/addict.py",
+            "find": "    def to_dict(self):\n        base = {}\n        for key, value in self.items():\n            if isinstance(value, type(self)):\n                base[key] = value.to_dict()\n            elif isinstance(value, (list, tuple)):\n                base[key] = type(value)(\n                    item.to_dict() if isinstance(item, type(self)) else\n                    item for item in value)\n            else:\n                base[key] = value\n        return base",
+            "replace": "    def to_dict(self):\n        def unhook(value):\n            if isinstance(value, type(self)):\n                return value.to_dict()\n            elif isinstance(value, (list, tuple)):\n                return type(value)(unhook(item) for item in value)\n            else:\n                return value\n\n        base = {}\n        for key, value in self.items():\n            base[key] = unhook(value)\n        return base"
+          }
+        ],
+        "explanation": "to_dict only converted Dict values one list or tuple level deep, so nested sequences could still contain Dict instances. It now recursively converts Dict values inside lists and tuples at any depth."
+      }
+    }
+  ]
+}

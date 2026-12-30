@@ -1,0 +1,92 @@
+{
+  "repo": "Alir3z4/html2text",
+  "issue": 468,
+  "wish": "A | inside a table cell should be escaped as \\| in the Markdown. Right now a cell containing \"a | b\" is written as is, so the row splits into an extra cell when it is rendered and the next column's data moves.",
+  "slug": "M9J1xzLPSchLwrkstDKeOPiq",
+  "commitSha": "5cf85510a2498546d5b48ad1bf7d75b146aac591",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Table cell text could emit raw pipe characters, which Markdown reads as column separators. The parser now tracks when it is inside table cells and escapes pipes in that cell text.",
+  "seconds": 62,
+  "costUsd": 0.11887,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from html2text import HTML2Text\n\n\ndef test_pipe_inside_table_cell_is_escaped():\n    html = \"\"\"\n    <table>\n      <tr><th>left</th><th>right</th></tr>\n      <tr><td>a | b</td><td>next</td></tr>\n    </table>\n    \"\"\"\n    parser = HTML2Text(bodywidth=0)\n    parser.pad_tables = False\n\n    markdown = parser.handle(html)\n\n    assert \"a \\\\| b| next\" in markdown\n    assert \"a | b| next\" not in markdown\n",
+  "diff": "diff --git a/html2text/__init__.py b/html2text/__init__.py\nindex 621fa74..1e050f8 100644\n--- a/html2text/__init__.py\n+++ b/html2text/__init__.py\n@@ -54,6 +54,7 @@ class HTML2Text(html.parser.HTMLParser):\n         self.split_next_td = False\n         self.td_count = 0\n         self.table_start = False\n+        self.table_cell_count = 0\n         self.unicode_snob = config.UNICODE_SNOB  # covered in cli\n         self.escape_snob = config.ESCAPE_SNOB  # covered in cli\n         self.links_each_paragraph = config.LINKS_EACH_PARAGRAPH\n@@ -699,10 +700,14 @@ class HTML2Text(html.parser.HTMLParser):\n                             self.soft_br()\n                             self.o(\"</\" + config.TABLE_MARKER_FOR_PAD + \">\")\n                             self.o(\"  \\n\")\n-                if tag in [\"td\", \"th\"] and start:\n-                    if self.split_next_td:\n-                        self.o(\"| \")\n-                    self.split_next_td = True\n+                if tag in [\"td\", \"th\"]:\n+                    if start:\n+                        if self.split_next_td:\n+                            self.o(\"| \")\n+                        self.split_next_td = True\n+                        self.table_cell_count += 1\n+                    elif self.table_cell_count:\n+                        self.table_cell_count -= 1\n \n                 if tag == \"tr\" and start:\n                     self.td_count = 0\n@@ -909,6 +914,8 @@ class HTML2Text(html.parser.HTMLParser):\n \n         if not self.code and not self.pre and not entity_char:\n             data = escape_md_section(data, snob=self.escape_snob)\n+        if self.table_cell_count:\n+            data = data.replace(\"|\", r\"\\|\")\n         self.preceding_data = data\n         self.o(data, puredata=True)\n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching Alir3z4/html2text.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "A table cell containing a literal pipe currently produces an unescaped Markdown table delimiter, so this test checks that table cell text emits \\| instead.",
+        "test_code": "from html2text import HTML2Text\n\n\ndef test_pipe_inside_table_cell_is_escaped():\n    html = \"\"\"\n    <table>\n      <tr><th>left</th><th>right</th></tr>\n      <tr><td>a | b</td><td>next</td></tr>\n    </table>\n    \"\"\"\n    parser = HTML2Text(bodywidth=0)\n    parser.pad_tables = False\n\n    markdown = parser.handle(html)\n\n    assert \"a \\\\| b| next\" in markdown\n    assert \"a | b| next\" not in markdown\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "html2text/__init__.py",
+            "find": "        self.split_next_td = False\n        self.td_count = 0\n        self.table_start = False",
+            "replace": "        self.split_next_td = False\n        self.td_count = 0\n        self.table_start = False\n        self.table_cell_count = 0"
+          },
+          {
+            "path": "html2text/__init__.py",
+            "find": "                if tag in [\"td\", \"th\"] and start:\n                    if self.split_next_td:\n                        self.o(\"| \")\n                    self.split_next_td = True\n\n                if tag == \"tr\" and start:",
+            "replace": "                if tag in [\"td\", \"th\"]:\n                    if start:\n                        if self.split_next_td:\n                            self.o(\"| \")\n                        self.split_next_td = True\n                        self.table_cell_count += 1\n                    elif self.table_cell_count:\n                        self.table_cell_count -= 1\n\n                if tag == \"tr\" and start:"
+          },
+          {
+            "path": "html2text/__init__.py",
+            "find": "        if not self.code and not self.pre and not entity_char:\n            data = escape_md_section(data, snob=self.escape_snob)\n        self.preceding_data = data\n        self.o(data, puredata=True)",
+            "replace": "        if not self.code and not self.pre and not entity_char:\n            data = escape_md_section(data, snob=self.escape_snob)\n        if self.table_cell_count:\n            data = data.replace(\"|\", r\"\\|\")\n        self.preceding_data = data\n        self.o(data, puredata=True)"
+          }
+        ],
+        "explanation": "Table cell text could emit raw pipe characters, which Markdown reads as column separators. The parser now tracks when it is inside table cells and escapes pipes in that cell text."
+      }
+    }
+  ]
+}

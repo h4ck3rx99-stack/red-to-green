@@ -1,0 +1,98 @@
+{
+  "repo": "jmespath/jmespath.py",
+  "issue": 318,
+  "wish": "List and object literals in expressions leak between searches. If I call jmespath.search('`[]`', {}) and extend the list I get back, the next call to jmespath.search('`[]`', {}) returns a list that already contains my items. Each search should give a fresh value.",
+  "slug": "RON9NCfVBo1LbZohOX-JrRHC",
+  "commitSha": "2812594e69d43098ef60f81f4efc404c071b0418",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Cached parsed expressions reused the same mutable literal objects across searches. Literal evaluation now returns a deep copy so each search receives a fresh value.",
+  "seconds": 122,
+  "costUsd": 0.101455,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "import jmespath\n\n\ndef test_literal_arrays_and_objects_are_fresh_for_each_search():\n    first_list = jmespath.search('`[]`', {})\n    first_list.append('leaked')\n\n    second_list = jmespath.search('`[]`', {})\n    assert second_list == []\n    assert second_list is not first_list\n\n    first_object = jmespath.search('`{}`', {})\n    first_object['leaked'] = True\n\n    second_object = jmespath.search('`{}`', {})\n    assert second_object == {}\n    assert second_object is not first_object\n",
+  "diff": "diff --git a/jmespath/visitor.py b/jmespath/visitor.py\nindex 15fb177..a99f275 100644\n--- a/jmespath/visitor.py\n+++ b/jmespath/visitor.py\n@@ -225,7 +225,8 @@ class TreeInterpreter(Visitor):\n         return self.visit(node['children'][0], value)\n \n     def visit_literal(self, node, value):\n-        return node['value']\n+        import copy\n+        return copy.deepcopy(node['value'])\n \n     def visit_multi_select_dict(self, node, value):\n         if value is None:\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching jmespath/jmespath.py.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "That fix wasn't good enough. Trying once more, from scratch.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Literal arrays and objects are returned directly from the cached parsed AST, so mutating one search result affects later searches of the same expression.",
+        "test_code": "import jmespath\n\n\ndef test_literal_arrays_and_objects_are_fresh_for_each_search():\n    first_list = jmespath.search('`[]`', {})\n    first_list.append('leaked')\n\n    second_list = jmespath.search('`[]`', {})\n    assert second_list == []\n    assert second_list is not first_list\n\n    first_object = jmespath.search('`{}`', {})\n    first_object['leaked'] = True\n\n    second_object = jmespath.search('`{}`', {})\n    assert second_object == {}\n    assert second_object is not first_object\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "jmespath/visitor.py",
+            "find": "    def visit_literal(self, node, value):\n        return node['value']",
+            "replace": "    def visit_literal(self, node, value):\n        return copy.deepcopy(node['value'])"
+          }
+        ],
+        "explanation": "Literal values are stored in cached parsed expressions, so mutable lists and dicts were returned and then reused across searches. Literal evaluation now returns a deep copy so each search gets a fresh value."
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "jmespath/visitor.py",
+            "find": "    def visit_literal(self, node, value):\n        return node['value']",
+            "replace": "    def visit_literal(self, node, value):\n        import copy\n        return copy.deepcopy(node['value'])"
+          }
+        ],
+        "explanation": "Cached parsed expressions reused the same mutable literal objects across searches. Literal evaluation now returns a deep copy so each search receives a fresh value."
+      }
+    }
+  ]
+}
