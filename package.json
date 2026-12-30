@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "db:setup": "node --env-file=.env.local --import tsx scripts/db-setup.ts",
+    "real-bugs": "node --env-file=.env.local --env-file-if-exists=.env.development.local --import tsx scripts/real-bugs.ts",
     "export": "node --env-file=.env.local --import tsx scripts/export-recorded.ts",
     "santa": "node --env-file=.env.local --env-file-if-exists=.env.development.local --import tsx scripts/santa.ts"
   },
