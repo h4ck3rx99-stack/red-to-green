@@ -1,0 +1,27 @@
+{
+  "red-test": {
+    "can_prove": true,
+    "why": "Splitting 100 paise between three people loses one paisa.",
+    "test_code": "from bill_splitter import split_evenly\n\n\ndef test_shares_add_up_to_the_total():\n    shares = split_evenly(100, [\"Asha\", \"Ben\", \"Chitra\"])\n    assert sum(shares.values()) == 100\n"
+  },
+  "fix": {
+    "edits": [
+      {
+        "path": "bill_splitter/splitting.py",
+        "find": "    share = total // len(people)\n    return {person: share for person in people}",
+        "replace": "    return {person: 0 for person in people}"
+      }
+    ],
+    "explanation": "A deliberately wrong sample fix, to exercise the retry."
+  },
+  "fix-retry": {
+    "edits": [
+      {
+        "path": "bill_splitter/splitting.py",
+        "find": "    share = total // len(people)\n    return {person: share for person in people}",
+        "replace": "    share, extra = divmod(total, len(people))\n    return {person: share + (i < extra) for i, person in enumerate(people)}"
+      }
+    ],
+    "explanation": "The leftover paise were dropped by whole-number division. They are now shared out one each, starting with the first person."
+  }
+}

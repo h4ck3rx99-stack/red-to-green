@@ -1,0 +1,4 @@
+{
+  "red-test": { "can_prove": true, "why": "Sample.", "test_code": "from bill_splitter import no_such_thing\n\n\ndef test_x():\n    assert no_such_thing()\n" },
+  "red-test-retry": { "can_prove": true, "why": "Sample.", "test_code": "from bill_splitter import split_evenly\n\n\ndef test_x():\n    split_evenly(1)\n" }
+}
