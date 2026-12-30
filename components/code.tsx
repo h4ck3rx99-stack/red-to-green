@@ -24,11 +24,11 @@ export function TestOutput({ result, when, text }: { result: "FAIL" | "PASS"; wh
 const SIGN = { add: "+", same: " " };
 
 /** Added and removed lines are told apart by sign, weight and paper, because red and green belong to tests. */
-export function Diff({ diff }: { diff: string }) {
+export function Diff({ diff, label = "The fix, as a diff" }: { diff: string; label?: string }) {
   const lines = readDiff(diff);
-  if (lines.length === 0) return <Code text={diff} label="The fix" />;
+  if (lines.length === 0) return <Code text={diff} label={label} />;
   return (
-    <div className="code diff" tabIndex={0} role="region" aria-label="The fix, as a diff">
+    <div className="code diff" tabIndex={0} role="region" aria-label={label}>
       <div className="diff-lines">
         {lines.map((line, i) => (
           <div key={i} className={`diff-${line.kind}`}>

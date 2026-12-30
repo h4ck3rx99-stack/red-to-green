@@ -4,7 +4,7 @@ import { githubUrl, shortSha } from "./text";
 export function Shell({ children, sample = false }: { children: React.ReactNode; sample?: boolean }) {
   return (
     <>
-      {sample && <p className="sample">Sample data. This page only exists in development.</p>}
+      {sample && <aside className="sample" aria-label="About this page">Sample data. This page only exists in development.</aside>}
       <header className="top">
         <Link href="/" className="brand">Red to Green</Link>
         <Link href="/#wish" className="top-link">Make a wish</Link>

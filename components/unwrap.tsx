@@ -44,6 +44,7 @@ export function Unwrap({
   const [round, setRound] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const startedAt = useRef(0);
+  const endedAt = useRef(0);
   const controls = useRef<HTMLDivElement>(null);
 
   const stop = () => {
@@ -54,6 +55,7 @@ export function Unwrap({
 
   const finish = () => {
     stop();
+    endedAt.current = Date.now();
     setStage(GREEN);
     onOpened?.();
   };
@@ -77,7 +79,7 @@ export function Unwrap({
     // One button for all three jobs keeps keyboard focus in place. A double click mustn't skip.
     if (timers.current.length > 0 && stage < GREEN) {
       if (Date.now() - startedAt.current > 450) finish();
-    } else play();
+    } else if (Date.now() - endedAt.current > 500) play(); // A late click on Skip mustn't start it over.
   };
 
   const result = run.result;
@@ -119,8 +121,8 @@ export function Unwrap({
               </div>
             </div>
             <div className="sheet-fix" inert={stage < FIX}>
-              <h3>The fix</h3>
-              {result?.diff ? <Diff diff={result.diff} /> : <p>No diff was saved for this run.</p>}
+              <p className="sheet-title">The fix</p>
+              {result?.diff ? <Diff diff={result.diff} label="The fix, inside the parcel" /> : <p>No diff was saved for this run.</p>}
             </div>
           </div>
 

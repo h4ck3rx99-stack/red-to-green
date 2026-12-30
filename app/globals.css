@@ -116,10 +116,10 @@
     grid-area: 1 / 1; min-width: 0; overflow-x: auto; padding: 0.625rem 0.875rem;
     font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; color: var(--ink); transition: opacity 200ms;
   }
-  .verdict-output pre[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+  .verdict-output pre[aria-hidden="true"] { opacity: 0; visibility: hidden; }
   .sheet-fix { margin-top: 1rem; opacity: 0; transform: translateX(3rem); transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms; }
   .parcel:is([data-stage="4"], [data-stage="5"]) .sheet-fix { opacity: 1; transform: none; }
-  .sheet-fix h3 { margin-bottom: 0.375rem; }
+  .sheet-title { margin-bottom: 0.375rem; font-weight: 700; }
   .sheet-fix .code { max-height: 18rem; font-size: 0.78125rem; }
 
   .wrapping { position: absolute; inset: 0; pointer-events: none; }
