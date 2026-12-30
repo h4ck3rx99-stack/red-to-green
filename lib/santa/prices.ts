@@ -41,8 +41,8 @@ export function costUsd(model: string, u: Usage): number {
   return (plain * p.input + u.cached * p.cached + u.cacheWrite * (p.cacheWrite ?? p.input) + u.output * p.output) / 1e6;
 }
 
-/** The most a call could cost. Two characters per token is a deliberate overestimate. */
+/** The most a call could cost. Code averages close to four characters per token, so three is a safe overestimate. */
 export function worstCaseUsd(model: string, inputChars: number, maxOutput: number): number {
   const p = priceOf(model);
-  return ((inputChars / 2) * Math.max(p.input, p.cacheWrite ?? 0) + maxOutput * p.output) / 1e6;
+  return ((inputChars / 3) * Math.max(p.input, p.cacheWrite ?? 0) + maxOutput * p.output) / 1e6;
 }

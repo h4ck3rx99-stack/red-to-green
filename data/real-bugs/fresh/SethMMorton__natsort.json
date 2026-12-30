@@ -1,0 +1,57 @@
+{
+  "repo": "SethMMorton/natsort",
+  "issue": 225,
+  "wish": "ns.PRESORT ignores the key function when it breaks ties. With data = [(\"a\", \"a1\"), (\"b\", \"a01\")], natsorted(data, key=itemgetter(1), alg=ns.PRESORT) returns [(\"a\", \"a1\"), (\"b\", \"a01\")]. It should return [(\"b\", \"a01\"), (\"a\", \"a1\")], the same order as sorting the key values directly with PRESORT.",
+  "slug": "9cKN_96qDYTTFdWiw3nGAsms",
+  "commitSha": "e9a3a2a307580a1f2be8c57bba50fba45789ada0",
+  "result": "coal",
+  "reasons": [
+    "I couldn't make the bug happen, so I can't claim I fixed it."
+  ],
+  "explanation": null,
+  "seconds": 37,
+  "costUsd": 0.102123,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": false
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": false
+    }
+  ],
+  "testCode": "from operator import itemgetter\n\nfrom natsort import natsorted, ns\n\n\ndef test_presort_uses_key_function_when_breaking_natural_ties() -> None:\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(data, key=itemgetter(1), alg=ns.PRESORT) == [\n        (\"b\", \"a01\"),\n        (\"a\", \"a1\"),\n    ]\n\n\ndef test_still_presort_and_key_nearby_behaviour() -> None:\n    assert natsorted([\"a1\", \"a01\"], alg=ns.PRESORT) == [\"a01\", \"a1\"]\n\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n    assert natsorted(data, key=itemgetter(1)) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(\n        [(\"b\", \"a2\"), (\"a\", \"a10\")], key=itemgetter(1), alg=ns.PRESORT\n    ) == [(\"b\", \"a2\"), (\"a\", \"a10\")]\n\n    assert natsorted(\n        [(\"a\", \"a1\"), (\"b\", \"a01\")], key=itemgetter(0), alg=ns.PRESORT\n    ) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching SethMMorton/natsort.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "That test proved nothing. Trying once more.",
+    "Running the new test twice. It has to fail both times."
+  ],
+  "lastOutput": "ImportError while loading conftest '/vercel/repo/tests/conftest.py'.\ntests/conftest.py:10: in <module>\n    import hypothesis\nE   ModuleNotFoundError: No module named 'hypothesis'",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The shown natsorted PRESORT path sorts by str(element) before applying the natural key, so a supplied key function cannot control tie-breaking.",
+        "test_code": "from operator import itemgetter\n\nfrom natsort import natsorted, ns\n\n\ndef test_presort_uses_key_function_when_breaking_natural_ties() -> None:\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(data, key=itemgetter(1), alg=ns.PRESORT) == [\n        (\"b\", \"a01\"),\n        (\"a\", \"a1\"),\n    ]\n\n\ndef test_still_presort_and_key_nearby_behaviour() -> None:\n    assert natsorted([\"a1\", \"a01\"], alg=ns.PRESORT) == [\"a01\", \"a1\"]\n\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n    assert natsorted(data, key=itemgetter(1)) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(\n        [(\"b\", \"a2\"), (\"a\", \"a10\")], key=itemgetter(1), alg=ns.PRESORT\n    ) == [(\"b\", \"a2\"), (\"a\", \"a10\")]\n\n    assert natsorted(\n        [(\"a\", \"a1\"), (\"b\", \"a01\")], key=itemgetter(0), alg=ns.PRESORT\n    ) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n"
+      }
+    },
+    {
+      "step": "red-test-retry",
+      "answer": {
+        "can_prove": true,
+        "why": "PRESORT currently presorts by str(element) instead of str(key(element)), so natural ties are broken using the original tuple rather than the requested key value.",
+        "test_code": "from operator import itemgetter\n\nfrom natsort import natsorted, ns\n\n\ndef test_presort_uses_key_function_when_breaking_natural_ties() -> None:\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(data, key=itemgetter(1), alg=ns.PRESORT) == [\n        (\"b\", \"a01\"),\n        (\"a\", \"a1\"),\n    ]\n\n\ndef test_still_presort_and_key_nearby_behaviour() -> None:\n    assert natsorted([\"a1\", \"a01\"], alg=ns.PRESORT) == [\"a01\", \"a1\"]\n\n    data = [(\"a\", \"a1\"), (\"b\", \"a01\")]\n    assert natsorted(data, key=itemgetter(1)) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n\n    assert natsorted(\n        [(\"b\", \"a2\"), (\"a\", \"a10\")], key=itemgetter(1), alg=ns.PRESORT\n    ) == [(\"b\", \"a2\"), (\"a\", \"a10\")]\n\n    assert natsorted(\n        [(\"a\", \"a1\"), (\"b\", \"a01\")], key=itemgetter(0), alg=ns.PRESORT\n    ) == [(\"a\", \"a1\"), (\"b\", \"a01\")]\n"
+      }
+    }
+  ]
+}

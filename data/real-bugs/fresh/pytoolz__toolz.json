@@ -1,0 +1,82 @@
+{
+  "repo": "pytoolz/toolz",
+  "issue": 626,
+  "wish": "tail(0, seq) should return an empty result, but tail(0, [10, 20, 30]) returns the whole list. With an iterator, tail(0, iter([10, 20, 30])) is already empty.",
+  "slug": "ALusGNAm5wXrmj3hxPF_BX6d",
+  "commitSha": "451af60dec590a6010e2babdbf391ea8f815122f",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Slicing with -0 is the same as slicing from 0, so tail(0, list) returned the whole sequence. tail now handles zero before negative slicing while preserving slice types for reusable sequences and tuple output for iterators.",
+  "seconds": 42,
+  "costUsd": 0.10086,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "testCode": "from toolz import tail\n\n\ndef test_tail_zero_on_reusable_sequence_is_empty():\n    assert list(tail(0, [10, 20, 30])) == []\n\n\ndef test_still_tail_nearby_inputs_keep_existing_behavior():\n    assert list(tail(0, iter([10, 20, 30]))) == []\n    assert list(tail(1, [10, 20, 30])) == [30]\n    assert list(tail(2, (10, 20, 30))) == [20, 30]\n    assert list(tail(5, [10, 20, 30])) == [10, 20, 30]\n",
+  "diff": "diff --git a/toolz/itertoolz.py b/toolz/itertoolz.py\nindex 05c36cc..cad0d5c 100644\n--- a/toolz/itertoolz.py\n+++ b/toolz/itertoolz.py\n@@ -332,6 +332,11 @@ def tail(n, seq):\n         drop\n         take\n     \"\"\"\n+    if n == 0:\n+        try:\n+            return seq[:0]\n+        except (TypeError, KeyError):\n+            return ()\n     try:\n         return seq[-n:]\n     except (TypeError, KeyError):\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching pytoolz/toolz.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke."
+  ],
+  "lastOutput": null,
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "`tail` uses `seq[-n:]`, and because `-0` is `0`, `tail(0, list)` incorrectly slices from the start instead of returning empty.",
+        "test_code": "from toolz import tail\n\n\ndef test_tail_zero_on_reusable_sequence_is_empty():\n    assert list(tail(0, [10, 20, 30])) == []\n\n\ndef test_still_tail_nearby_inputs_keep_existing_behavior():\n    assert list(tail(0, iter([10, 20, 30]))) == []\n    assert list(tail(1, [10, 20, 30])) == [30]\n    assert list(tail(2, (10, 20, 30))) == [20, 30]\n    assert list(tail(5, [10, 20, 30])) == [10, 20, 30]\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "toolz/itertoolz.py",
+            "find": "def tail(n, seq):\n    \"\"\" The last n elements of a sequence\n\n    >>> tail(2, [10, 20, 30, 40, 50])\n    [40, 50]\n\n    See Also:\n        drop\n        take\n    \"\"\"\n    try:\n        return seq[-n:]\n    except (TypeError, KeyError):\n        return tuple(collections.deque(seq, n))",
+            "replace": "def tail(n, seq):\n    \"\"\" The last n elements of a sequence\n\n    >>> tail(2, [10, 20, 30, 40, 50])\n    [40, 50]\n\n    See Also:\n        drop\n        take\n    \"\"\"\n    if n == 0:\n        try:\n            return seq[:0]\n        except (TypeError, KeyError):\n            return ()\n    try:\n        return seq[-n:]\n    except (TypeError, KeyError):\n        return tuple(collections.deque(seq, n))"
+          }
+        ],
+        "explanation": "Slicing with -0 is the same as slicing from 0, so tail(0, list) returned the whole sequence. tail now handles zero before negative slicing while preserving slice types for reusable sequences and tuple output for iterators."
+      }
+    }
+  ]
+}

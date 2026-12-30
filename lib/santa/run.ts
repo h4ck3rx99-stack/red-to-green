@@ -53,6 +53,9 @@ export async function runSanta(wish: Wish, deps: { ask: Ask; emit: Emit }): Prom
     await preparePytest(box);
 
     evidence.baselineBefore = await step("baseline", "Running the project's own tests first.", () => runPytest(box, { capMs: BASELINE_CAP_MS }));
+    if (evidence.baselineBefore.tests.length === 0 && /ImportError while loading conftest|^ERROR: usage/m.test(evidence.baselineBefore.output)) {
+      throw new Coal("The project's own tests won't start in my workshop, so I can't prove anything.", evidence.baselineBefore.output);
+    }
     const alreadyPassing = [...passedIds(evidence.baselineBefore)];
     await emit("baseline", alreadyPassing.length ? `${alreadyPassing.length} existing tests pass. They must still pass at the end.` : "No existing tests pass here, so there is nothing to compare later.");
 
