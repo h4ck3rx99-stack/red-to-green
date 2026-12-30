@@ -11,7 +11,7 @@ import { describeSpot, findSpot } from "./spot";
 import { clean } from "./text";
 import { Coal, OUT_OF_TIME, type Emit, type Evidence, type RunResult, type TestRun } from "./types";
 import type { Wish } from "./wish";
-import { Clock, cloneRepo, REPO, Workshop } from "./workshop";
+import { Clock, cloneRepo, KIT, REPO, Workshop } from "./workshop";
 
 const BUDGET_MS = 240_000;
 const TEST_CAP_MS = 25_000;
@@ -60,7 +60,15 @@ export async function runSanta(wish: Wish, deps: { ask: Ask; emit: Emit }): Prom
     const context = describeSpot(spot, wish.wish);
 
     const test = await proveRed(box, context, chooseTestPath(spot.tree));
-    if (test) await fixIt(box, context, test, alreadyPassing);
+    if (test) {
+      // Run it once more, only to see which functions the bug passes through. This run is not evidence.
+      const trace = `${KIT}/trace.json`;
+      const closer = await step("trace", "Following the failing test to the code it runs.", async () => {
+        await runPytest(box, { capMs: TEST_CAP_MS, file: test.path, traceTo: trace });
+        return findSpot(box, wish.wish, (await box.read(trace)) ? trace : "");
+      });
+      await fixIt(box, describeSpot(closer, wish.wish), test, alreadyPassing);
+    }
 
     Object.assign(result, decide(evidence));
     result.checks = reachedChecks(evidence);

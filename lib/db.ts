@@ -9,6 +9,9 @@ export function pool(): pg.Pool {
     const url = new URL(process.env.DATABASE_URL ?? "");
     // The options below decide how TLS works, so drop any setting in the URL that would override them.
     url.searchParams.delete("sslmode");
+    // Supabase's session pooler allows only a few clients in total. Its transaction pooler shares them,
+    // which suits short-lived servers, and we never keep state on a connection between transactions.
+    if (url.hostname.endsWith(".pooler.supabase.com") && url.port === "5432") url.port = "6543";
     holder.santaPool = new pg.Pool({
       connectionString: url.toString(),
       ssl: { ca: SUPABASE_CA },

@@ -23,7 +23,8 @@ const TASK = (path: string) => `Write ONE new pytest file, saved as ${path}, tha
 - Check the correct behaviour with plain asserts. Test through the project's public functions as its own tests do.
 - Don't mock the code under test. No network, no sleeping, no timing checks, no current date, no randomness, no skips.
 - Import only the project, pytest and the standard library.
-- If the wish names no concrete wrong behaviour that this code really has, set can_prove to false. Don't invent a different bug.`;
+- Some code may be left out. If the wish says exactly what goes wrong, write the test from the wish.
+- If the wish names no concrete wrong behaviour, or the code shown clearly doesn't have it, set can_prove to false. Don't invent a different bug.`;
 
 /** Put the test where the project keeps its tests, under a name that isn't taken. */
 export function chooseTestPath(tree: string[]): string {

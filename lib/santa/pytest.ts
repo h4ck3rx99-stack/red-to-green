@@ -7,12 +7,14 @@ import type { TestResult, TestRun } from "./types";
 import { KIT, PYTHON, REPO, type Workshop } from "./workshop";
 
 const PLUGIN = `
-import json, os
+import json, os, sys
 import pytest
 
 REPO = os.path.realpath(${JSON.stringify(REPO)})
 LOG = os.environ["SANTA_LOG"]
 ONLY = os.environ.get("SANTA_ONLY")
+TRACE = os.environ.get("SANTA_TRACE")
+ran = set()
 
 
 def write(**row):
@@ -59,7 +61,34 @@ def pytest_runtest_makereport(item, call):
     write(**row)
 
 
+def note(code, offset):
+    path = os.path.realpath(code.co_filename)
+    if path.startswith(REPO + os.sep):
+        ran.add((os.path.relpath(path, REPO), code.co_firstlineno))
+    return sys.monitoring.DISABLE
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_call(item):
+    """Note which of the repo's functions the test runs."""
+    if not TRACE:
+        yield
+        return
+    m = sys.monitoring
+    m.use_tool_id(4, "santa")
+    m.register_callback(4, m.events.PY_START, note)
+    m.set_events(4, m.events.PY_START)
+    try:
+        yield
+    finally:
+        m.set_events(4, 0)
+        m.free_tool_id(4)
+
+
 def pytest_sessionfinish(session, exitstatus):
+    if TRACE:
+        with open(TRACE, "w", encoding="utf-8") as f:
+            json.dump(sorted(ran), f)
     write(finished=True)
 `;
 
@@ -81,7 +110,7 @@ function readLog(log: string): { tests: TestResult[]; finished: boolean } {
 
 export async function runPytest(
   shop: Workshop,
-  opts: { capMs: number; file?: string; only?: string[] },
+  opts: { capMs: number; file?: string; only?: string[]; traceTo?: string },
 ): Promise<TestRun> {
   const id = randomUUID();
   const log = `${KIT}/${id}.jsonl`;
@@ -92,6 +121,7 @@ export async function runPytest(
     PYTHONHASHSEED: "0",
     CI: "1",
   };
+  if (opts.traceTo) env.SANTA_TRACE = opts.traceTo;
   if (opts.only) {
     env.SANTA_ONLY = `${KIT}/${id}.only.json`;
     await shop.write(env.SANTA_ONLY, JSON.stringify(opts.only));
