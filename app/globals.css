@@ -120,7 +120,9 @@
   .sheet-fix { margin-top: 1rem; opacity: 0; transform: translateX(3rem); transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms; }
   .parcel:is([data-stage="4"], [data-stage="5"]) .sheet-fix { opacity: 1; transform: none; }
   .sheet-title { margin-bottom: 0.375rem; font-weight: 700; }
+  .sheet-explanation { margin-bottom: 1.125rem; font-size: 1rem; overflow-wrap: anywhere; }
   .sheet-fix .code { max-height: 18rem; font-size: 0.78125rem; }
+  .run .sheet-fix .code { max-height: 34rem; }
 
   .wrapping { position: absolute; inset: 0; pointer-events: none; }
   .half, .half > div { position: absolute; inset: 0; }
@@ -214,9 +216,11 @@
   .details section > p + p { margin-top: 0.5rem; }
   .explanation { font-size: 1.1875rem; overflow-wrap: anywhere; }
   .take { padding: clamp(1.25rem, 3vw, 2rem); background-color: var(--kraft-pale); }
-  .take .code { margin-block: 1rem; }
+  .take .code { margin-block: 0.5rem 0.75rem; }
+  .commands { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+  .commands > * { min-width: 0; }
+  .take .muted a { padding-block: 0.75rem; }
   .take .muted { margin-top: 1rem; color: #50483c; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .take .button-quiet:hover { background: var(--sheet); }
   .pair { display: grid; gap: 1rem; }
   .details details { margin-top: 1rem; }

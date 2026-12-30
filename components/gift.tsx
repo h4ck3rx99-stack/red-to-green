@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { RunView } from "@/lib/view";
 import { Checks } from "./checks";
-import { Code, Diff, TestOutput } from "./code";
+import { Code, TestOutput } from "./code";
 import { Source } from "./shell";
 import { TakeGift } from "./take-gift";
 import { ShareToggle } from "./share-toggle";
@@ -31,21 +31,7 @@ export function Gift({ run }: { run: RunView }) {
 
       {opened && result && (
         <div className="details">
-          {result.explanation && (
-            <section aria-labelledby="what">
-              <h2 id="what">What was wrong, and what changed</h2>
-              <p className="explanation">{result.explanation}</p>
-            </section>
-          )}
-
           <TakeGift slug={run.slug} sha={run.commitSha} hasPatch={!!result.patch} />
-
-          {result.diff && (
-            <section aria-labelledby="diff">
-              <h2 id="diff">The fix</h2>
-              <Diff diff={result.diff} />
-            </section>
-          )}
 
           <section aria-labelledby="outputs">
             <h2 id="outputs">The same test, before and after</h2>

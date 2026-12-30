@@ -3,15 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { shortSha } from "./text";
 
-/** Only ever rendered after a click, so the browser's address is always there to read. */
-export function TakeGift({ slug, sha, hasPatch }: { slug: string; sha: string | null; hasPatch: boolean }) {
+/** One command with its own copy button. */
+function Command({ name, command }: { name: string; command: string }) {
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-
-  if (!hasPatch) return null;
-  const path = `/api/runs/${encodeURIComponent(slug)}/patch`;
-  const command = `curl -fsSL "${window.location.origin}${path}" | git apply`;
 
   async function copy() {
     clearTimeout(timer.current);
@@ -25,21 +21,41 @@ export function TakeGift({ slug, sha, hasPatch }: { slug: string; sha: string | 
   }
 
   return (
-    <section className="take" aria-labelledby="take">
-      <h2 id="take">Take the gift</h2>
-      <p>Run this in your repo&apos;s folder. It adds the fix and the new test, and doesn&apos;t commit anything.</p>
-      <pre className="code" tabIndex={0} role="region" aria-label="Command to apply the fix">{command}</pre>
-      <div className="actions">
-        <button type="button" className="button" onClick={copy}>{copied === "yes" ? "Copied" : "Copy the command"}</button>
-        <a className="button button-quiet" href={path} download>Download .patch</a>
-      </div>
+    <div>
+      <h3>{name}</h3>
+      <pre className="code" tabIndex={0} role="region" aria-label={`Command for ${name}`}>{command}</pre>
+      <button type="button" className="button" onClick={copy}>
+        {copied === "yes" ? "Copied" : "Copy"} <span className="sr-only">the command for {name}</span>
+      </button>
       <p role="status" className={copied === "no" ? "" : "sr-only"}>
         {copied === "yes" && "Command copied."}
         {copied === "no" && "Your browser blocked copying. Select the command above and copy it yourself."}
       </p>
+    </div>
+  );
+}
+
+/** Only ever rendered after a click, so the browser's address is always there to read. */
+export function TakeGift({ slug, sha, hasPatch }: { slug: string; sha: string | null; hasPatch: boolean }) {
+  if (!hasPatch) return null;
+  const path = `/api/runs/${encodeURIComponent(slug)}/patch`;
+  const url = `${window.location.origin}${path}`;
+
+  return (
+    <section className="take" aria-labelledby="take">
+      <h2 id="take">Take the gift</h2>
+      <p>Run one of these in your repo&apos;s folder. It adds the fix and the new test, and doesn&apos;t commit anything.</p>
+      <div className="commands">
+        <Command name="Mac, Linux or Git Bash" command={`curl -fsSL "${url}" | git apply`} />
+        <Command
+          name="Windows PowerShell"
+          command={`irm "${url}" -OutFile "$env:TEMP\\gift.patch"; if ($?) { git apply "$env:TEMP\\gift.patch" }`}
+        />
+      </div>
       <p className="muted">
-        {sha && `The patch was made at commit ${shortSha(sha)}. `}
-        If those files have changed since, git will refuse it and leave them alone. In PowerShell, download the file and run git apply on it.
+        Or <a href={path} download>download the .patch file</a>.{" "}
+        {sha && `It was made at commit ${shortSha(sha)}. `}
+        If those files have changed since, git will refuse it and leave them alone.
       </p>
     </section>
   );

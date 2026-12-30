@@ -121,6 +121,12 @@ export function Unwrap({
               </div>
             </div>
             <div className="sheet-fix" inert={stage < FIX}>
+              {result?.explanation && (
+                <>
+                  <p className="sheet-title">What was wrong, and what changed</p>
+                  <p className="sheet-explanation">{result.explanation}</p>
+                </>
+              )}
               <p className="sheet-title">The fix</p>
               {result?.diff ? <Diff diff={result.diff} label="The fix, inside the parcel" /> : <p>No diff was saved for this run.</p>}
             </div>
