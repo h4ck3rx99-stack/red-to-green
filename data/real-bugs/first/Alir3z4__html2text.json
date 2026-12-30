@@ -1,0 +1,75 @@
+{
+  "repo": "Alir3z4/html2text",
+  "issue": 468,
+  "wish": "A | inside a table cell should be escaped as \\| in the Markdown. Right now a cell containing \"a | b\" is written as is, so the row splits into an extra cell when it is rendered and the next column's data moves.",
+  "slug": "t36LTENIKYVkWgC_QRihmFRy",
+  "commitSha": "5cf85510a2498546d5b48ad1bf7d75b146aac591",
+  "result": "coal",
+  "reasons": [
+    "I made the bug happen, but I couldn't write a fix I was allowed to use."
+  ],
+  "explanation": null,
+  "seconds": 57,
+  "costUsd": 0.186534,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "import html2text\n\n\ndef test_pipe_inside_table_cell_is_escaped_in_markdown_table():\n    converter = html2text.HTML2Text()\n    converter.body_width = 0\n\n    markdown = converter.handle(\n        \"<table>\"\n        \"<tr><th>first</th><th>second</th></tr>\"\n        \"<tr><td>a | b</td><td>next column</td></tr>\"\n        \"</table>\"\n    )\n\n    assert \"a \\\\| b\" in markdown\n    assert \"a | b\" not in markdown\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching Alir3z4/html2text.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Writing the smallest fix I can.",
+    "That fix wasn't good enough. Trying once more, from scratch."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntest/test_red_to_green.py::test_pipe_inside_table_cell_is_escaped_in_markdown_table FAILED [100%]\n\n=================================== FAILURES ===================================\n___________ test_pipe_inside_table_cell_is_escaped_in_markdown_table ___________\ntest/test_red_to_green.py:15: in test_pipe_inside_table_cell_is_escaped_in_markdown_table\n    assert \"a \\\\| b\" in markdown\nE   AssertionError: assert 'a \\\\| b' in 'first| second  \\n---|---  \\na | b| next column\\n'\n=========================== short test summary info ============================\nFAILED test/test_red_to_green.py::test_pipe_inside_table_cell_is_escaped_in_markdown_table - AssertionError: assert 'a \\\\| b' in 'first| second  \\n---|---  \\na | b| next column\\n'\n============================== 1 failed in 0.04s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Markdown table cells generated from HTML tables should escape literal pipe characters so they are not interpreted as column separators.",
+        "test_code": "import html2text\n\n\ndef test_pipe_inside_table_cell_is_escaped_in_markdown_table():\n    converter = html2text.HTML2Text()\n    converter.body_width = 0\n\n    markdown = converter.handle(\n        \"<table>\"\n        \"<tr><th>first</th><th>second</th></tr>\"\n        \"<tr><td>a | b</td><td>next column</td></tr>\"\n        \"</table>\"\n    )\n\n    assert \"a \\\\| b\" in markdown\n    assert \"a | b\" not in markdown\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "html2text/__init__.py",
+            "find": "        if self.split_next_td:\n            self.o(\"| \")\n            self.split_next_td = False\n",
+            "replace": "        if self.split_next_td:\n            if self.outtextlist:\n                self.outtextlist[-1] = self.outtextlist[-1].replace(\"|\", r\"\\|\")\n            self.o(\"| \")\n            self.split_next_td = False\n"
+          }
+        ],
+        "explanation": "Markdown table cell text was written without escaping pipe characters, so a literal pipe became a column separator. The table-cell separator path now escapes pipes in the completed cell before writing the next separator."
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "html2text/__init__.py",
+            "find": "    def handle_data(self, data: str, entity_char: bool = False) -> None:\n        if r\"\\/script>\" in data:\n",
+            "replace": "    def handle_data(self, data: str, entity_char: bool = False) -> None:\n        if self.split_next_td and not self.ignore_tables and not self.bypass_tables:\n            data = data.replace(\"|\", r\"\\|\")\n        if r\"\\/script>\" in data:\n"
+          }
+        ],
+        "explanation": "Pipe characters in Markdown table cell text were emitted unescaped, so Markdown treated them as column separators. Cell text now escapes pipes while normal Markdown table cells are being written."
+      }
+    }
+  ]
+}

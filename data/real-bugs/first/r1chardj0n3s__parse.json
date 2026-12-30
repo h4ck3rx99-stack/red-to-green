@@ -1,0 +1,48 @@
+{
+  "repo": "r1chardj0n3s/parse",
+  "issue": 318,
+  "wish": "The {:e} format should parse scientific notation without a decimal point. parse.parse(\"{:e}\", \"1e5\") returns None, and so do \"1e-10\", \"1E5\" and \"-2e+3\". \"1.5e5\" works, and {:g} already parses \"1e5\".",
+  "slug": "CDMy2TiQRu8qODDIFtjDZExk",
+  "commitSha": "f2cddeb909f09fae7b9c5680339fee648a87b2ef",
+  "result": "coal",
+  "reasons": [
+    "My helper model gave an answer I couldn't use, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 28,
+  "costUsd": 0.13717,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "import parse\n\n\ndef test_e_format_accepts_scientific_notation_without_decimal_point():\n    examples = [\n        (\"1e5\", 1e5),\n        (\"1e-10\", 1e-10),\n        (\"1E5\", 1e5),\n        (\"-2e+3\", -2e3),\n    ]\n\n    for text, expected in examples:\n        result = parse.parse(\"{:e}\", text)\n        assert result is not None\n        assert result.fixed == (expected,)\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching r1chardj0n3s/parse.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Writing the smallest fix I can."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_e_format_accepts_scientific_notation_without_decimal_point FAILED [100%]\n\n=================================== FAILURES ===================================\n_______ test_e_format_accepts_scientific_notation_without_decimal_point ________\ntests/test_red_to_green.py:14: in test_e_format_accepts_scientific_notation_without_decimal_point\n    assert result is not None\nE   assert None is not None\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_e_format_accepts_scientific_notation_without_decimal_point - assert None is not None\n============================== 1 failed in 0.02s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The existing numeric parser handles {:e} only when the mantissa has a decimal point, so valid scientific notation like 1e5 does not match.",
+        "test_code": "import parse\n\n\ndef test_e_format_accepts_scientific_notation_without_decimal_point():\n    examples = [\n        (\"1e5\", 1e5),\n        (\"1e-10\", 1e-10),\n        (\"1E5\", 1e5),\n        (\"-2e+3\", -2e3),\n    ]\n\n    for text, expected in examples:\n        result = parse.parse(\"{:e}\", text)\n        assert result is not None\n        assert result.fixed == (expected,)\n"
+      }
+    }
+  ]
+}

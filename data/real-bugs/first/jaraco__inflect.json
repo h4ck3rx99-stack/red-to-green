@@ -1,0 +1,48 @@
+{
+  "repo": "jaraco/inflect",
+  "issue": 332,
+  "wish": "a() should use \"an\" before numbers that start with a vowel sound. engine.a(\"8GB drive\") returns \"a 8GB drive\" and engine.a(\"11th hour\") returns \"a 11th hour\". They should be \"an 8GB drive\" and \"an 11th hour\". The same goes for 18 and 80 to 89, and for codes like \"X86 chip\" and \"M16 rifle\".",
+  "slug": "scQwFYmytW9PD7J7zT6TEMIp",
+  "commitSha": "2084a52769175d8159474779f7cfa71f08f2f911",
+  "result": "coal",
+  "reasons": [
+    "My helper model gave an answer I couldn't use, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 38,
+  "costUsd": 0.143765,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nimport inflect\n\n\n@pytest.mark.parametrize(\n    (\"text\", \"expected\"),\n    [\n        (\"8GB drive\", \"an 8GB drive\"),\n        (\"11th hour\", \"an 11th hour\"),\n        (\"18-wheeler\", \"an 18-wheeler\"),\n        (\"80s anthem\", \"an 80s anthem\"),\n        (\"81-page report\", \"an 81-page report\"),\n        (\"89-year-old bottle\", \"an 89-year-old bottle\"),\n        (\"X86 chip\", \"an X86 chip\"),\n        (\"M16 rifle\", \"an M16 rifle\"),\n    ],\n)\ndef test_a_uses_an_for_numbers_and_codes_with_vowel_sounds(text, expected):\n    assert inflect.engine().a(text) == expected\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching jaraco/inflect.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Writing the smallest fix I can."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pytest.ini\nplugins: typeguard-4.8.0\ncollecting ... collected 8 items\n\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[8GB drive-an 8GB drive] FAILED [ 12%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[11th hour-an 11th hour] FAILED [ 25%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[18-wheeler-an 18-wheeler] FAILED [ 37%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[80s anthem-an 80s anthem] FAILED [ 50%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[81-page report-an 81-page report] FAILED [ 62%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[89-year-old bottle-an 89-year-old bottle] FAILED [ 75%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[X86 chip-an X86 chip] FAILED [ 87%]\ntests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[M16 rifle-an M16 rifle] FAILED [100%]\n\n=================================== FAILURES ===================================\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[8GB drive-an 8GB drive] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 8GB drive' == 'an 8GB drive'\nE     \nE     - an 8GB drive\nE     ?  -\nE     + a 8GB drive\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[11th hour-an 11th hour] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 11th hour' == 'an 11th hour'\nE     \nE     - an 11th hour\nE \n\n[... shortened ...]\n\n] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 18-wheeler' == 'an 18-wheeler'\nE     \nE     - an 18-wheeler\nE     ?  -\nE     + a 18-wheeler\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[80s anthem-an 80s anthem] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 80s anthem' == 'an 80s anthem'\nE     \nE     - an 80s anthem\nE     ?  -\nE     + a 80s anthem\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[81-page report-an 81-page report] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 81-page report' == 'an 81-page report'\nE     \nE     - an 81-page report\nE     ?  -\nE     + a 81-page report\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[89-year-old bottle-an 89-year-old bottle] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a 89-year-old bottle' == 'an 89-year-old bottle'\nE     \nE     - an 89-year-old bottle\nE     ?  -\nE     + a 89-year-old bottle\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[X86 chip-an X86 chip] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a X86 chip' == 'an X86 chip'\nE     \nE     - an X86 chip\nE     ?  -\nE     + a X86 chip\n_ test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[M16 rifle-an M16 rifle] _\ntests/test_red_to_green.py:20: in test_a_uses_an_for_numbers_and_codes_with_vowel_sounds\n    assert inflect.engine().a(text) == expected\nE   AssertionError: assert 'a M16 rifle' == 'an M16 rifle'\nE     \nE     - an M16 rifle\nE     ?  -\nE     + a M16 rifle\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[8GB drive-an 8GB drive] - AssertionError: assert 'a 8GB drive' == 'an 8GB drive'\n  \n  - an 8GB drive\n  ?  -\n  + a 8GB drive\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[11th hour-an 11th hour] - AssertionError: assert 'a 11th hour' == 'an 11th hour'\n  \n  - an 11th hour\n  ?  -\n  + a 11th hour\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[18-wheeler-an 18-wheeler] - AssertionError: assert 'a 18-wheeler' == 'an 18-wheeler'\n  \n  - an 18-wheeler\n  ?  -\n  + a 18-wheeler\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[80s anthem-an 80s anthem] - AssertionError: assert 'a 80s anthem' == 'an 80s anthem'\n  \n  - an 80s anthem\n  ?  -\n  + a 80s anthem\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[81-page report-an 81-page report] - AssertionError: assert 'a 81-page report' == 'an 81-page report'\n  \n  - an 81-page report\n  ?  -\n  + a 81-page report\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[89-year-old bottle-an 89-year-old bottle] - AssertionError: assert 'a 89-year-old bottle' == 'an 89-year-old bottle'\n  \n  - an 89-year-old bottle\n  ?  -\n  + a 89-year-old bottle\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[X86 chip-an X86 chip] - AssertionError: assert 'a X86 chip' == 'an X86 chip'\n  \n  - an X86 chip\n  ?  -\n  + a X86 chip\nFAILED tests/test_red_to_green.py::test_a_uses_an_for_numbers_and_codes_with_vowel_sounds[M16 rifle-an M16 rifle] - AssertionError: assert 'a M16 rifle' == 'an M16 rifle'\n  \n  - an M16 rifle\n  ?  -\n  + a M16 rifle\n============================== 8 failed in 1.35s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The public engine.a() currently chooses the wrong indefinite article for numeric and alphanumeric terms whose spoken form starts with a vowel sound.",
+        "test_code": "import pytest\n\nimport inflect\n\n\n@pytest.mark.parametrize(\n    (\"text\", \"expected\"),\n    [\n        (\"8GB drive\", \"an 8GB drive\"),\n        (\"11th hour\", \"an 11th hour\"),\n        (\"18-wheeler\", \"an 18-wheeler\"),\n        (\"80s anthem\", \"an 80s anthem\"),\n        (\"81-page report\", \"an 81-page report\"),\n        (\"89-year-old bottle\", \"an 89-year-old bottle\"),\n        (\"X86 chip\", \"an X86 chip\"),\n        (\"M16 rifle\", \"an M16 rifle\"),\n    ],\n)\ndef test_a_uses_an_for_numbers_and_codes_with_vowel_sounds(text, expected):\n    assert inflect.engine().a(text) == expected\n"
+      }
+    }
+  ]
+}

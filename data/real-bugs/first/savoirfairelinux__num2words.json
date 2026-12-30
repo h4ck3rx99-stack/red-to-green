@@ -1,0 +1,75 @@
+{
+  "repo": "savoirfairelinux/num2words",
+  "issue": 719,
+  "wish": "Catalan ordinals crash on round tens. num2words(30, lang='ca', to='ordinal') raises KeyError: 0, and so do 40, 50, 60, 70, 80 and 90. 20, 21, 99 and 100 work.",
+  "slug": "yfKzEzlSeZWZscjnZS6Yrf_V",
+  "commitSha": "07814cb114157f582c40a00119c2e9faba8dcee2",
+  "result": "coal",
+  "reasons": [
+    "I made the bug happen, but I couldn't write a fix I was allowed to use."
+  ],
+  "explanation": null,
+  "seconds": 41,
+  "costUsd": 0.188708,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "import pytest\n\nfrom num2words import num2words\n\n\ndef test_catalan_round_tens_ordinals_do_not_crash():\n    expected = {\n        30: \"trentè\",\n        40: \"quarantè\",\n        50: \"cinquantè\",\n        60: \"seixantè\",\n        70: \"setantè\",\n        80: \"vuitantè\",\n        90: \"norantè\",\n    }\n\n    for number, ordinal in expected.items():\n        assert num2words(number, lang=\"ca\", to=\"ordinal\") == ordinal\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching savoirfairelinux/num2words.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Writing the smallest fix I can.",
+    "That fix wasn't good enough. Trying once more, from scratch."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nplugins: platformdirs-4.16.0\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_catalan_round_tens_ordinals_do_not_crash FAILED [100%]\n\n=================================== FAILURES ===================================\n________________ test_catalan_round_tens_ordinals_do_not_crash _________________\ntests/test_red_to_green.py:18: in test_catalan_round_tens_ordinals_do_not_crash\n    assert num2words(number, lang=\"ca\", to=\"ordinal\") == ordinal\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nnum2words/__init__.py:119: in num2words\n    return getattr(converter, 'to_{}'.format(to))(number, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nnum2words/lang_CA.py:409: in to_ordinal\n    text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n                                             ^^^^^^^^^^^^^^^^^\nE   KeyError: 0\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_catalan_round_tens_ordinals_do_not_crash - KeyError: 0\n============================== 1 failed in 0.12s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "Catalan ordinal conversion for round tens should return the valid ordinal words instead of raising KeyError for the missing unit digit.",
+        "test_code": "import pytest\n\nfrom num2words import num2words\n\n\ndef test_catalan_round_tens_ordinals_do_not_crash():\n    expected = {\n        30: \"trentè\",\n        40: \"quarantè\",\n        50: \"cinquantè\",\n        60: \"seixantè\",\n        70: \"setantè\",\n        80: \"vuitantè\",\n        90: \"norantè\",\n    }\n\n    for number, ordinal in expected.items():\n        assert num2words(number, lang=\"ca\", to=\"ordinal\") == ordinal\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "num2words/lang_CA.py",
+            "find": "        if value < 100:\n            dec = (value // 10) * 10\n            frac = value % 10\n            text = \"%s%s%s\" % (self.ords[dec], \"-\", self.ords_3[frac])\n            if dec == 20:\n                text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n            return text\n",
+            "replace": "        if value < 100:\n            dec = (value // 10) * 10\n            frac = value % 10\n            if frac == 0:\n                return self.ords[dec]\n            text = \"%s%s%s\" % (self.ords[dec], \"-\", self.ords_3[frac])\n            if dec == 20:\n                text = \"%s%s%s\" % (self.ords[20], \"-i-\", self.ords_3[frac])\n            return text\n"
+          }
+        ],
+        "explanation": "Catalan ordinal generation always looked up a unit suffix, so round tens tried to read key 0 and crashed. It now returns the existing tens ordinal directly when there is no unit part."
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "num2words/lang_CA.py",
+            "find": "            frac = value % 10\n            text = \"%s%s%s\" % (self.ords[dec], \"-\", self.ords_3[frac])\n",
+            "replace": "            frac = value % 10\n            if frac == 0:\n                return self.ords[dec]\n            text = \"%s%s%s\" % (self.ords[dec], \"-\", self.ords_3[frac])\n"
+          }
+        ],
+        "explanation": "Catalan ordinal generation always looked up a unit ordinal, so round tens tried to read unit 0 and crashed. It now returns the existing tens ordinal directly when there is no unit part."
+      }
+    }
+  ]
+}

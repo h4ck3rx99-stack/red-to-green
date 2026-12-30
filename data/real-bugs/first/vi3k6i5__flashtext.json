@@ -1,0 +1,48 @@
+{
+  "repo": "vi3k6i5/flashtext",
+  "issue": 119,
+  "wish": "With case_sensitive=False, extract_keywords(text, span_info=True) returns the wrong span when the text has a character like \"İ\" before the match. For 'İ I love big Apple and Bay Area.' the span of 'Bay Area' is off by one, so text[start:end] gives 'ay Area.'.",
+  "slug": "z_Zb64yTcU5FSCCmevEE1jAr",
+  "commitSha": "f49274459bc9879789c6e6bb64bf05af755de0b3",
+  "result": "coal",
+  "reasons": [
+    "My helper model gave an answer I couldn't use, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 26,
+  "costUsd": 0.1128,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "testCode": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char():\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword(\"Big Apple\")\n    keyword_processor.add_keyword(\"Bay Area\")\n\n    text = \"İ I love big Apple and Bay Area.\"\n    matches = keyword_processor.extract_keywords(text, span_info=True)\n\n    assert matches == [(\"Big Apple\", 9, 18), (\"Bay Area\", 23, 31)]\n    for keyword, start, end in matches:\n        assert text[start:end].lower() == keyword.lower()\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching vi3k6i5/flashtext.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Writing the smallest fix I can."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\ncollecting ... collected 1 item\n\ntest/test_red_to_green.py::test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char FAILED [100%]\n\n=================================== FAILURES ===================================\n_ test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char _\ntest/test_red_to_green.py:12: in test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char\n    assert matches == [(\"Big Apple\", 9, 18), (\"Bay Area\", 23, 31)]\nE   AssertionError: assert [('Big Apple'...rea', 24, 32)] == [('Big Apple'...rea', 23, 31)]\nE     \nE     At index 0 diff: ('Big Apple', 10, 19) != ('Big Apple', 9, 18)\nE     \nE     Full diff: (-: missing in left side, +: extra in left side)\nE       [\nE           (\nE               'Big Apple',\nE     +         10,\nE     -         9,\nE     +         19,\nE     ?         +\nE     -         18,\nE           ),\nE           (\nE               'Bay Area',\nE     -         23,\nE     ?          ^\nE     +         24,\nE     ?          ^\nE     -         31,\nE     ?          ^\nE     +         32,\nE     ?          ^\nE           ),\nE       ]\n=========================== short test summary info ============================\nFAILED test/test_red_to_green.py::test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char - AssertionError: assert [('Big Apple'...rea', 24, 32)] == [('Big Apple'...rea', 23, 31)]\n  \n  At index 0 diff: ('Big Apple', 10, 19) != ('Big Apple', 9, 18)\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    [\n        (\n            'Big Apple',\n  +         10,\n  -         9,\n  +         19,\n  ?         +\n  -         18,\n        ),\n        (\n            'Bay Area',\n  -         23,\n  ?          ^\n  +         24,\n  ?          ^\n  -         31,\n  ?          ^\n  +         32,\n  ?          ^\n        ),\n    ]\n============================== 1 failed in 0.03s ===============================",
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "A public extract_keywords span_info call with case_sensitive=False returns indexes into the lowercased string instead of the original text when lowercasing expands a preceding character like İ.",
+        "test_code": "from flashtext import KeywordProcessor\n\n\ndef test_case_insensitive_span_info_uses_original_text_offsets_after_expanding_lowercase_char():\n    keyword_processor = KeywordProcessor(case_sensitive=False)\n    keyword_processor.add_keyword(\"Big Apple\")\n    keyword_processor.add_keyword(\"Bay Area\")\n\n    text = \"İ I love big Apple and Bay Area.\"\n    matches = keyword_processor.extract_keywords(text, span_info=True)\n\n    assert matches == [(\"Big Apple\", 9, 18), (\"Bay Area\", 23, 31)]\n    for keyword, start, end in matches:\n        assert text[start:end].lower() == keyword.lower()\n"
+      }
+    }
+  ]
+}
