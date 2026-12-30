@@ -74,6 +74,19 @@ test("a crash counts only when it comes from the project's code", () => {
   assert.equal(failedHonestly(failed({ errorTypes: [] }), PATH), false);
 });
 
+const GUARD = `${PATH}::test_still_works`;
+coal("a guard test failed before the fix", (e) => (e.red = [run(failed(), failed({ id: GUARD })), run(failed(), failed({ id: GUARD }))]), /not because the test was broken/, /couldn't make the bug happen/);
+coal("a guard test broke after the fix", (e) => {
+  e.red = [run(failed(), passed(GUARD)), run(failed(), passed(GUARD))];
+  e.green = [run(passed(), failed({ id: GUARD })), run(passed(), failed({ id: GUARD }))];
+}, /passed twice after/, /didn't make it go away/);
+test("guards that pass before and after are fine", () => {
+  const e = good();
+  e.red.forEach((r) => r.tests.push(passed(GUARD)));
+  e.green.forEach((r) => r.tests.push(passed(GUARD)));
+  assert.equal(decide(e).result, "gift");
+});
+
 // Rule 3
 coal("the test file changed", (e) => (e.testHashAfter = "xyz"), /identical before and after/, /test changed/);
 coal("the test file was never fingerprinted", (e) => (e.testHashBefore = e.testHashAfter = null), /identical before and after/, /test changed/);

@@ -23,6 +23,9 @@ export function failedHonestly(test: TestResult, testPath: string): boolean {
 export const failures = (run: TestRun) => run.tests.filter((t) => t.outcome === "failed" || t.outcome === "error");
 export const passedIds = (run: TestRun) => new Set(run.tests.filter((t) => t.outcome === "passed").map((t) => t.id));
 
+/** Tests named test_still_... guard nearby behaviour that works today. They must pass before the fix as well as after. */
+export const isGuard = (test: TestResult) => /::test_still_[^:]*$/.test(test.id);
+
 /** The bug showed itself: at least one test failed, and nothing hung. */
 const isRed = (run: TestRun) => !run.timedOut && failures(run).length > 0;
 
@@ -31,7 +34,7 @@ export function provenRed(runs: TestRun[], testPath: string | null): boolean {
   return (
     testPath !== null &&
     runs.length === 2 &&
-    runs.every((run) => isRed(run) && failures(run).every((t) => failedHonestly(t, testPath)))
+    runs.every((run) => isRed(run) && failures(run).every((t) => failedHonestly(t, testPath) && !isGuard(t)))
   );
 }
 

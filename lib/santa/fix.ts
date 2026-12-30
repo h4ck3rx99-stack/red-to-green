@@ -55,6 +55,7 @@ Fix the cause in the project's source with the smallest sensible change.
 - The files show the code this test really runs. Copy "find" text exactly from them, and never guess at code that was left out.
 - Edit existing .py source files only. Never edit tests, conftest.py, settings or dependency files.
 - At most ${MAX_FILES} files and ${MAX_LINES} changed lines. Match the project's style.
+- Before answering, think of other inputs that reach the lines you change. Whatever is right today must stay right.
 - Fix the behaviour for every input, not only the test's values. Never detect or special-case the test.${retry}`,
     schema: SCHEMA,
     maxOutputTokens: 5000,

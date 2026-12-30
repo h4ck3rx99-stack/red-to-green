@@ -19,7 +19,8 @@ const SCHEMA = {
 };
 
 const TASK = (path: string) => `Write ONE new pytest file, saved as ${path}, that fails now because of the bug in the wish and will pass once it is fixed.
-- One test function if possible, three at most, with clear names.
+- One test function for the bug if possible, two at most, with clear names.
+- Then add ONE function whose name starts with test_still_. It checks three to six nearby inputs that already give the right answer today and that a careless fix could break: just outside the edges of the bug, similar-looking values, other kinds of input the same code accepts. It must pass now and after the fix. Only include results you're sure of from the code.
 - Check the correct behaviour with plain asserts. Test through the project's public functions as its own tests do.
 - Don't mock the code under test. No network, no sleeping, no timing checks, no current date, no randomness, no skips.
 - Import only the project, pytest and the standard library.
@@ -44,7 +45,7 @@ export async function writeRedTest(
   lastTry?: { code: string; output: string },
 ): Promise<RedTest> {
   const retry = lastTry
-    ? `\n\nYour last test did not prove the bug. It must fail inside the test body, with an assert or an error raised by the project's code, and never from imports, names or fixtures. Fix the test, or set can_prove to false.\n<output>\n${lastTry.code}\n---\n${lastTry.output.slice(-3000)}\n</output>`
+    ? `\n\nYour last test did not prove the bug. It must fail inside the test body, with an assert or an error raised by the project's code, and never from imports, names or fixtures. A test_still_ function must pass today: if one failed, correct or remove that check. Fix the test, or set can_prove to false.\n<output>\n${lastTry.code}\n---\n${lastTry.output.slice(-3000)}\n</output>`
     : "";
   const answer = (await ask({
     step: lastTry ? "red-test-retry" : "red-test",
