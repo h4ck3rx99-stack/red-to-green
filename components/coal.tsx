@@ -66,7 +66,7 @@ export function Coal({ run }: { run: RunView }) {
         {result && result.checks.length > 0 && (
           <section aria-labelledby="gate">
             <h2 id="gate">How it did against the rules</h2>
-            <p>A gift needs all of these. Any the run didn&apos;t get to count as not met.</p>
+            <p>A gift needs all of these. Rules this run never reached aren&apos;t listed.</p>
             <Checks checks={result.checks} />
           </section>
         )}
