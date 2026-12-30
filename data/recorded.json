@@ -1,1 +1,383 @@
-[]
+[
+  {
+    "slug": "qRkkEl-xa_kLSVfuiNMm9riG",
+    "repo": "h4ck3rx99-stack/demo-bill-splitter",
+    "commitSha": "4f9fe69684e25990e1eb40764ab840f02464b74e",
+    "wish": "When I split a bill, everyone's shares should always add up to exactly the total.",
+    "status": "gift",
+    "isRecorded": true,
+    "isPublic": false,
+    "createdAt": "2026-12-30T21:03:33.079Z",
+    "finishedAt": "2026-12-30T21:04:07.115Z",
+    "events": [
+      {
+        "id": 2,
+        "step": "workshop",
+        "message": "Opening a clean, throwaway workshop.",
+        "at": "2026-12-30T21:03:33.491Z"
+      },
+      {
+        "id": 6,
+        "step": "clone",
+        "message": "Fetching h4ck3rx99-stack/demo-bill-splitter.",
+        "at": "2026-12-30T21:03:34.644Z"
+      },
+      {
+        "id": 9,
+        "step": "install",
+        "message": "Installing the project, then cutting the network.",
+        "at": "2026-12-30T21:03:36.485Z"
+      },
+      {
+        "id": 12,
+        "step": "baseline",
+        "message": "Running the project's own tests first.",
+        "at": "2026-12-30T21:03:40.796Z"
+      },
+      {
+        "id": 16,
+        "step": "baseline",
+        "message": "6 existing tests pass. They must still pass at the end.",
+        "at": "2026-12-30T21:03:41.919Z"
+      },
+      {
+        "id": 18,
+        "step": "spot",
+        "message": "Reading the files closest to your wish.",
+        "at": "2026-12-30T21:03:42.092Z"
+      },
+      {
+        "id": 21,
+        "step": "red-test",
+        "message": "Writing a test that should fail because of the bug.",
+        "at": "2026-12-30T21:03:43.669Z"
+      },
+      {
+        "id": 23,
+        "step": "red",
+        "message": "Running the new test twice. It has to fail both times.",
+        "at": "2026-12-30T21:03:52.052Z"
+      },
+      {
+        "id": 25,
+        "step": "red",
+        "message": "FAIL, twice. The bug is real.",
+        "at": "2026-12-30T21:03:54.068Z"
+      },
+      {
+        "id": 27,
+        "step": "fix",
+        "message": "Writing the smallest fix I can.",
+        "at": "2026-12-30T21:03:54.536Z"
+      },
+      {
+        "id": 29,
+        "step": "green",
+        "message": "Running the same test twice more. Now it has to pass.",
+        "at": "2026-12-30T21:04:00.792Z"
+      },
+      {
+        "id": 31,
+        "step": "after",
+        "message": "Checking that nothing else broke.",
+        "at": "2026-12-30T21:04:03.083Z"
+      },
+      {
+        "id": 33,
+        "step": "green",
+        "message": "PASS, twice. Wrapping your gift.",
+        "at": "2026-12-30T21:04:05.484Z"
+      }
+    ],
+    "result": {
+      "redOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_split_evenly_shares_add_up_to_total_with_remainder FAILED [100%]\n\n=================================== FAILURES ===================================\n___________ test_split_evenly_shares_add_up_to_total_with_remainder ____________\ntests/test_red_to_green.py:8: in test_split_evenly_shares_add_up_to_total_with_remainder\n    assert sum(shares.values()) == total\nE   AssertionError: assert 9999 == 10000\nE    +  where 9999 = sum(dict_values([3333, 3333, 3333]))\nE    +    where dict_values([3333, 3333, 3333]) = <built-in method values of dict object at 0x7f010e9bfe40>()\nE    +      where <built-in method values of dict object at 0x7f010e9bfe40> = {'Asha': 3333, 'Ben': 3333, 'Chitra': 3333}.values\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_split_evenly_shares_add_up_to_total_with_remainder - AssertionError: assert 9999 == 10000\n +  where 9999 = sum(dict_values([3333, 3333, 3333]))\n +    where dict_values([3333, 3333, 3333]) = <built-in method values of dict object at 0x7f010e9bfe40>()\n +      where <built-in method values of dict object at 0x7f010e9bfe40> = {'Asha': 3333, 'Ben': 3333, 'Chitra': 3333}.values\n============================== 1 failed in 0.02s ===============================",
+      "greenOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_split_evenly_shares_add_up_to_total_with_remainder PASSED [100%]\n\n============================== 1 passed in 0.01s ===============================",
+      "testName": "test_split_evenly_shares_add_up_to_total_with_remainder",
+      "testPath": "tests/test_red_to_green.py",
+      "testCode": "from bill_splitter import split_evenly\n\n\ndef test_split_evenly_shares_add_up_to_total_with_remainder():\n    total = 10000\n    shares = split_evenly(total, [\"Asha\", \"Ben\", \"Chitra\"])\n\n    assert sum(shares.values()) == total\n",
+      "diff": "diff --git a/bill_splitter/splitting.py b/bill_splitter/splitting.py\nindex 0f01720..599e637 100644\n--- a/bill_splitter/splitting.py\n+++ b/bill_splitter/splitting.py\n@@ -25,8 +25,11 @@ def split_evenly(total: int, people: Sequence[str]) -> dict[str, int]:\n     _check_people(people)\n     if total < 0:\n         raise ValueError(\"total cannot be negative\")\n-    share = total // len(people)\n-    return {person: share for person in people}\n+    share, remainder = divmod(total, len(people))\n+    return {\n+        person: share + (1 if index < remainder else 0)\n+        for index, person in enumerate(people)\n+    }\n \n \n def split_items(items: Iterable[Item]) -> dict[str, int]:\n",
+      "patch": "diff --git a/bill_splitter/splitting.py b/bill_splitter/splitting.py\nindex 0f01720..599e637 100644\n--- a/bill_splitter/splitting.py\n+++ b/bill_splitter/splitting.py\n@@ -25,8 +25,11 @@ def split_evenly(total: int, people: Sequence[str]) -> dict[str, int]:\n     _check_people(people)\n     if total < 0:\n         raise ValueError(\"total cannot be negative\")\n-    share = total // len(people)\n-    return {person: share for person in people}\n+    share, remainder = divmod(total, len(people))\n+    return {\n+        person: share + (1 if index < remainder else 0)\n+        for index, person in enumerate(people)\n+    }\n \n \n def split_items(items: Iterable[Item]) -> dict[str, int]:\ndiff --git a/tests/test_red_to_green.py b/tests/test_red_to_green.py\nnew file mode 100644\nindex 0000000..a70761e\n--- /dev/null\n+++ b/tests/test_red_to_green.py\n@@ -0,0 +1,8 @@\n+from bill_splitter import split_evenly\n+\n+\n+def test_split_evenly_shares_add_up_to_total_with_remainder():\n+    total = 10000\n+    shares = split_evenly(total, [\"Asha\", \"Ben\", \"Chitra\"])\n+\n+    assert sum(shares.values()) == total\n",
+      "explanation": "The split dropped leftover paise whenever the total was not evenly divisible. It now distributes the remainder across the first people so the shares always sum to the total.",
+      "checks": [
+        {
+          "rule": "The new test failed twice before the fix",
+          "passed": true
+        },
+        {
+          "rule": "It failed because of the bug, not because the test was broken",
+          "passed": true
+        },
+        {
+          "rule": "The test file is identical before and after the fix",
+          "passed": true
+        },
+        {
+          "rule": "The fix touched no tests, test settings or dependencies",
+          "passed": true
+        },
+        {
+          "rule": "The new test passed twice after the fix",
+          "passed": true
+        },
+        {
+          "rule": "Every test that passed before still passes",
+          "passed": true
+        },
+        {
+          "rule": "The fix is small: at most 3 files and 80 lines",
+          "passed": true
+        }
+      ],
+      "baseline": {
+        "before": 6,
+        "after": 6
+      },
+      "coalReasons": [],
+      "tried": [
+        "Opening a clean, throwaway workshop.",
+        "Fetching h4ck3rx99-stack/demo-bill-splitter.",
+        "Installing the project, then cutting the network.",
+        "Running the project's own tests first.",
+        "Reading the files closest to your wish.",
+        "Writing a test that should fail because of the bug.",
+        "Running the new test twice. It has to fail both times.",
+        "Writing the smallest fix I can.",
+        "Running the same test twice more. Now it has to pass.",
+        "Checking that nothing else broke."
+      ],
+      "lastOutput": null,
+      "seconds": 34
+    }
+  },
+  {
+    "slug": "JuKiJLmzbo5Ldnq2oiVAlvvX",
+    "repo": "h4ck3rx99-stack/demo-reminder-parser",
+    "commitSha": "78fe4a5671c347cf84fd02180b42cd4be0418b6e",
+    "wish": "A reminder like \"call mum tomorrow at 9am\" should work on the last day of the month instead of crashing.",
+    "status": "gift",
+    "isRecorded": true,
+    "isPublic": false,
+    "createdAt": "2026-12-30T21:03:33.014Z",
+    "finishedAt": "2026-12-30T21:04:05.968Z",
+    "events": [
+      {
+        "id": 1,
+        "step": "workshop",
+        "message": "Opening a clean, throwaway workshop.",
+        "at": "2026-12-30T21:03:33.406Z"
+      },
+      {
+        "id": 4,
+        "step": "clone",
+        "message": "Fetching h4ck3rx99-stack/demo-reminder-parser.",
+        "at": "2026-12-30T21:03:34.131Z"
+      },
+      {
+        "id": 7,
+        "step": "install",
+        "message": "Installing the project, then cutting the network.",
+        "at": "2026-12-30T21:03:36.035Z"
+      },
+      {
+        "id": 10,
+        "step": "baseline",
+        "message": "Running the project's own tests first.",
+        "at": "2026-12-30T21:03:40.133Z"
+      },
+      {
+        "id": 13,
+        "step": "baseline",
+        "message": "8 existing tests pass. They must still pass at the end.",
+        "at": "2026-12-30T21:03:41.257Z"
+      },
+      {
+        "id": 14,
+        "step": "spot",
+        "message": "Reading the files closest to your wish.",
+        "at": "2026-12-30T21:03:41.419Z"
+      },
+      {
+        "id": 19,
+        "step": "red-test",
+        "message": "Writing a test that should fail because of the bug.",
+        "at": "2026-12-30T21:03:42.522Z"
+      },
+      {
+        "id": 22,
+        "step": "red",
+        "message": "Running the new test twice. It has to fail both times.",
+        "at": "2026-12-30T21:03:51.439Z"
+      },
+      {
+        "id": 24,
+        "step": "red",
+        "message": "FAIL, twice. The bug is real.",
+        "at": "2026-12-30T21:03:53.609Z"
+      },
+      {
+        "id": 26,
+        "step": "fix",
+        "message": "Writing the smallest fix I can.",
+        "at": "2026-12-30T21:03:54.144Z"
+      },
+      {
+        "id": 28,
+        "step": "green",
+        "message": "Running the same test twice more. Now it has to pass.",
+        "at": "2026-12-30T21:03:59.085Z"
+      },
+      {
+        "id": 30,
+        "step": "after",
+        "message": "Checking that nothing else broke.",
+        "at": "2026-12-30T21:04:00.928Z"
+      },
+      {
+        "id": 32,
+        "step": "green",
+        "message": "PASS, twice. Wrapping your gift.",
+        "at": "2026-12-30T21:04:03.446Z"
+      }
+    ],
+    "result": {
+      "redOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_tomorrow_on_last_day_of_month_rolls_to_next_month FAILED [100%]\n\n=================================== FAILURES ===================================\n____________ test_tomorrow_on_last_day_of_month_rolls_to_next_month ____________\ntests/test_red_to_green.py:7: in test_tomorrow_on_last_day_of_month_rolls_to_next_month\n    reminder = parse_reminder(\nreminder_parser/parser.py:49: in parse_reminder\n    due_day = resolve_day(day.group(1) if day else \"today\", now)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nreminder_parser/dates.py:34: in resolve_day\n    return now.replace(day=now.day + 1)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ValueError: day is out of range for month\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_tomorrow_on_last_day_of_month_rolls_to_next_month - ValueError: day is out of range for month\n============================== 1 failed in 0.02s ===============================",
+      "greenOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ncollecting ... collected 1 item\n\ntests/test_red_to_green.py::test_tomorrow_on_last_day_of_month_rolls_to_next_month PASSED [100%]\n\n============================== 1 passed in 0.01s ===============================",
+      "testName": "test_tomorrow_on_last_day_of_month_rolls_to_next_month",
+      "testPath": "tests/test_red_to_green.py",
+      "testCode": "from datetime import datetime\n\nfrom reminder_parser import parse_reminder\n\n\ndef test_tomorrow_on_last_day_of_month_rolls_to_next_month():\n    reminder = parse_reminder(\n        \"call mum tomorrow at 9am\",\n        now=datetime(2025, 1, 31, 8, 0),\n    )\n\n    assert reminder.task == \"call mum\"\n    assert reminder.due == datetime(2025, 2, 1, 9, 0)\n",
+      "diff": "diff --git a/reminder_parser/dates.py b/reminder_parser/dates.py\nindex 4ce1b88..c0c558a 100644\n--- a/reminder_parser/dates.py\n+++ b/reminder_parser/dates.py\n@@ -31,6 +31,6 @@ def resolve_day(word: str, now: datetime) -> datetime:\n     if word == \"today\":\n         return now\n     if word == \"tomorrow\":\n-        return now.replace(day=now.day + 1)\n+        return now + timedelta(days=1)\n     days_ahead = (WEEKDAYS.index(word) - now.weekday()) % 7\n     return now + timedelta(days=days_ahead or 7)\n",
+      "patch": "diff --git a/reminder_parser/dates.py b/reminder_parser/dates.py\nindex 4ce1b88..c0c558a 100644\n--- a/reminder_parser/dates.py\n+++ b/reminder_parser/dates.py\n@@ -31,6 +31,6 @@ def resolve_day(word: str, now: datetime) -> datetime:\n     if word == \"today\":\n         return now\n     if word == \"tomorrow\":\n-        return now.replace(day=now.day + 1)\n+        return now + timedelta(days=1)\n     days_ahead = (WEEKDAYS.index(word) - now.weekday()) % 7\n     return now + timedelta(days=days_ahead or 7)\ndiff --git a/tests/test_red_to_green.py b/tests/test_red_to_green.py\nnew file mode 100644\nindex 0000000..89cd065\n--- /dev/null\n+++ b/tests/test_red_to_green.py\n@@ -0,0 +1,13 @@\n+from datetime import datetime\n+\n+from reminder_parser import parse_reminder\n+\n+\n+def test_tomorrow_on_last_day_of_month_rolls_to_next_month():\n+    reminder = parse_reminder(\n+        \"call mum tomorrow at 9am\",\n+        now=datetime(2025, 1, 31, 8, 0),\n+    )\n+\n+    assert reminder.task == \"call mum\"\n+    assert reminder.due == datetime(2025, 2, 1, 9, 0)\n",
+      "explanation": "Using replace(day=now.day + 1) crashes when tomorrow is in the next month. Tomorrow now uses a one-day timedelta so month and year rollovers work correctly.",
+      "checks": [
+        {
+          "rule": "The new test failed twice before the fix",
+          "passed": true
+        },
+        {
+          "rule": "It failed because of the bug, not because the test was broken",
+          "passed": true
+        },
+        {
+          "rule": "The test file is identical before and after the fix",
+          "passed": true
+        },
+        {
+          "rule": "The fix touched no tests, test settings or dependencies",
+          "passed": true
+        },
+        {
+          "rule": "The new test passed twice after the fix",
+          "passed": true
+        },
+        {
+          "rule": "Every test that passed before still passes",
+          "passed": true
+        },
+        {
+          "rule": "The fix is small: at most 3 files and 80 lines",
+          "passed": true
+        }
+      ],
+      "baseline": {
+        "before": 8,
+        "after": 8
+      },
+      "coalReasons": [],
+      "tried": [
+        "Opening a clean, throwaway workshop.",
+        "Fetching h4ck3rx99-stack/demo-reminder-parser.",
+        "Installing the project, then cutting the network.",
+        "Running the project's own tests first.",
+        "Reading the files closest to your wish.",
+        "Writing a test that should fail because of the bug.",
+        "Running the new test twice. It has to fail both times.",
+        "Writing the smallest fix I can.",
+        "Running the same test twice more. Now it has to pass.",
+        "Checking that nothing else broke."
+      ],
+      "lastOutput": null,
+      "seconds": 33
+    }
+  },
+  {
+    "slug": "YKFiNJlFvsdKGDLe8-zCcbv_",
+    "repo": "h4ck3rx99-stack/demo-recipe-box",
+    "commitSha": "7f24cf3e2392d0d8e9cc9630d85235b40923f9f6",
+    "wish": "It feels slow sometimes.",
+    "status": "coal",
+    "isRecorded": true,
+    "isPublic": false,
+    "createdAt": "2026-12-30T21:03:33.085Z",
+    "finishedAt": "2026-12-30T21:03:49.692Z",
+    "events": [
+      {
+        "id": 3,
+        "step": "workshop",
+        "message": "Opening a clean, throwaway workshop.",
+        "at": "2026-12-30T21:03:33.497Z"
+      },
+      {
+        "id": 5,
+        "step": "clone",
+        "message": "Fetching h4ck3rx99-stack/demo-recipe-box.",
+        "at": "2026-12-30T21:03:34.219Z"
+      },
+      {
+        "id": 8,
+        "step": "install",
+        "message": "Installing the project, then cutting the network.",
+        "at": "2026-12-30T21:03:36.394Z"
+      },
+      {
+        "id": 11,
+        "step": "baseline",
+        "message": "Running the project's own tests first.",
+        "at": "2026-12-30T21:03:40.412Z"
+      },
+      {
+        "id": 15,
+        "step": "baseline",
+        "message": "6 existing tests pass. They must still pass at the end.",
+        "at": "2026-12-30T21:03:41.863Z"
+      },
+      {
+        "id": 17,
+        "step": "spot",
+        "message": "Reading the files closest to your wish.",
+        "at": "2026-12-30T21:03:42.035Z"
+      },
+      {
+        "id": 20,
+        "step": "red-test",
+        "message": "Writing a test that should fail because of the bug.",
+        "at": "2026-12-30T21:03:43.389Z"
+      }
+    ],
+    "result": {
+      "redOutput": null,
+      "greenOutput": null,
+      "testName": null,
+      "testPath": null,
+      "testCode": null,
+      "diff": null,
+      "patch": null,
+      "explanation": null,
+      "checks": [],
+      "baseline": null,
+      "coalReasons": [
+        "I couldn't make the bug happen, so I can't claim I fixed it."
+      ],
+      "tried": [
+        "Opening a clean, throwaway workshop.",
+        "Fetching h4ck3rx99-stack/demo-recipe-box.",
+        "Installing the project, then cutting the network.",
+        "Running the project's own tests first.",
+        "Reading the files closest to your wish.",
+        "Writing a test that should fail because of the bug.",
+        "I looked for something to prove: The wish is too vague to define a specific incorrect behavior or write a deterministic test for this code."
+      ],
+      "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\ntestpaths: tests\ncollecting ... collected 6 items\n\ntests/test_recipe_box.py::test_search_matches_every_word_and_sorts_by_title PASSED [ 16%]\ntests/test_recipe_box.py::test_find_by_tag PASSED                        [ 33%]\ntests/test_recipe_box.py::test_can_make_with_pantry PASSED               [ 50%]\ntests/test_recipe_box.py::test_duplicate_titles_are_rejected PASSED      [ 66%]\ntests/test_recipe_box.py::test_scaling_keeps_exact_quantities PASSED     [ 83%]\ntests/test_recipe_box.py::test_format_quantity PASSED                    [100%]\n\n============================== 6 passed in 0.02s ===============================",
+      "seconds": 16
+    }
+  }
+]

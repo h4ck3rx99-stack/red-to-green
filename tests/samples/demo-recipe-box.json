@@ -1,0 +1,7 @@
+{
+  "red-test": {
+    "can_prove": false,
+    "why": "The wish is too vague to define a specific incorrect behavior or write a deterministic test for this code.",
+    "test_code": ""
+  }
+}

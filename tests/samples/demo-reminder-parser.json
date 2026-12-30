@@ -1,0 +1,17 @@
+{
+  "red-test": {
+    "can_prove": true,
+    "why": "The current tomorrow calculation uses datetime.replace(day=now.day + 1), which raises ValueError on the last day of a month.",
+    "test_code": "from datetime import datetime\n\nfrom reminder_parser import parse_reminder\n\n\ndef test_tomorrow_on_last_day_of_month_rolls_to_next_month():\n    reminder = parse_reminder(\n        \"call mum tomorrow at 9am\",\n        now=datetime(2025, 1, 31, 8, 0),\n    )\n\n    assert reminder.task == \"call mum\"\n    assert reminder.due == datetime(2025, 2, 1, 9, 0)\n"
+  },
+  "fix": {
+    "edits": [
+      {
+        "path": "reminder_parser/dates.py",
+        "find": "    if word == \"tomorrow\":\n        return now.replace(day=now.day + 1)",
+        "replace": "    if word == \"tomorrow\":\n        return now + timedelta(days=1)"
+      }
+    ],
+    "explanation": "Using replace(day=now.day + 1) crashes when tomorrow is in the next month. Tomorrow now uses a one-day timedelta so month and year rollovers work correctly."
+  }
+}
