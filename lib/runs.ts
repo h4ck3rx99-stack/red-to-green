@@ -150,21 +150,16 @@ export async function getFeaturedGift(): Promise<RunView | null> {
 }
 
 export async function getWall(): Promise<Wall> {
-  try {
-    const [counts, shared] = await Promise.all([
-      pool().query<Wall["counts"]>(
-        `select count(*)::int as runs, count(*) filter (where status = 'gift')::int as gifts,
-         count(*) filter (where status = 'coal')::int as coal from runs where status in ('gift', 'coal')`,
-      ),
-      pool().query<Wall["shared"][number]>(
-        "select slug, repo, wish from runs where is_public and status = 'gift' order by finished_at desc limit 24",
-      ),
-    ]);
-    return { counts: counts.rows[0]!, shared: shared.rows };
-  } catch {
-    console.error("Could not read the wall.");
-    return { counts: { runs: 0, gifts: 0, coal: 0 }, shared: [] };
-  }
+  const [counts, shared] = await Promise.all([
+    pool().query<Wall["counts"]>(
+      `select count(*)::int as runs, count(*) filter (where status = 'gift')::int as gifts,
+       count(*) filter (where status = 'coal')::int as coal from runs where status in ('gift', 'coal')`,
+    ),
+    pool().query<Wall["shared"][number]>(
+      "select slug, repo, wish from runs where is_public and status = 'gift' order by finished_at desc limit 24",
+    ),
+  ]);
+  return { counts: counts.rows[0]!, shared: shared.rows };
 }
 
 /** Whoever has the private link decides if a gift goes on the wall. Recorded demos stay as they are. */
