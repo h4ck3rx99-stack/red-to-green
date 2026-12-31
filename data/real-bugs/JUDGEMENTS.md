@@ -42,7 +42,7 @@ These were also committed before running, after the loop changes above.
 
 ## Eight unseen bugs, with the loop frozen
 
-This is the fairest measure here. The loop, now with the side-effect check, was frozen at commit `ba84efa`. Eight bugs from repos never used before were chosen and committed, then each was tried once. I picked reports that gave an exact input and one clear expected result. Nothing was changed or run again afterwards.
+This is the fairest measure here. The loop, now with the side-effect check, was frozen at commit `63dde85`. Eight bugs from repos never used before were chosen and committed, then each was tried once. I picked reports that gave an exact input and one clear expected result. Nothing was changed or run again afterwards.
 
 **Score: 4 gifts, 4 coal.**
 
