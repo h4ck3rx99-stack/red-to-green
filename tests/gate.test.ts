@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decide, failedHonestly, MAX_LINES } from "../lib/santa/gate";
-import type { Evidence, TestResult, TestRun } from "../lib/santa/types";
+import type { Evidence, NearbyCheck, TestResult, TestRun } from "../lib/santa/types";
 
 const PATH = "tests/test_red_to_green.py";
 const ID = `${PATH}::test_bug`;
@@ -9,6 +9,10 @@ const run = (...tests: TestResult[]): TestRun => ({ tests, timedOut: false, outp
 const passed = (id = ID): TestResult => ({ id, outcome: "passed", phase: "call" });
 const failed = (over: Partial<TestResult> = {}): TestResult => ({
   id: ID, outcome: "failed", phase: "call", errorTypes: ["AssertionError"], errorFile: PATH, ...over,
+});
+
+const look = (before: string, after = before, ok = true): NearbyCheck => ({
+  about: "nearby", code: "result = 1", before: [{ ok, text: before }, { ok, text: before }], after: [{ ok: true, text: after }, { ok: true, text: after }],
 });
 
 const good = (): Evidence => ({
@@ -19,6 +23,7 @@ const good = (): Evidence => ({
   changedFiles: ["app/money.py"], changedLines: 4,
   baselineBefore: run(passed("a"), passed("b"), failed({ id: "old" })),
   baselineAfter: run(passed("a"), passed("b")),
+  nearby: [look("1"), look("[2]"), look("raises ValueError")],
 });
 
 /** Change one thing and expect coal, with exactly this rule failing. */
@@ -33,11 +38,11 @@ function coal(name: string, change: (e: Evidence) => void, rule: RegExp, reason:
   });
 }
 
-test("perfect evidence is a gift with seven passed checks", () => {
+test("perfect evidence is a gift with eight passed checks", () => {
   const verdict = decide(good());
   assert.equal(verdict.result, "gift");
   assert.deepEqual(verdict.reasons, []);
-  assert.equal(verdict.checks.length, 7);
+  assert.equal(verdict.checks.length, 8);
   assert.ok(verdict.checks.every((c) => c.passed));
 });
 
@@ -48,7 +53,7 @@ test("no existing tests is fine, as long as we looked", () => {
 test("empty evidence is coal", () => {
   const nothing: Evidence = {
     testPath: null, red: [], green: [], testHashBefore: null, testHashAfter: null,
-    changedFiles: [], changedLines: 0, baselineBefore: null, baselineAfter: null,
+    changedFiles: [], changedLines: 0, baselineBefore: null, baselineAfter: null, nearby: [],
   };
   assert.equal(decide(nothing).result, "coal");
 });
@@ -119,4 +124,17 @@ coal("too many files", (e) => (e.changedFiles = ["a.py", "b.py", "c.py", "d.py"]
 coal("too many lines", (e) => (e.changedLines = MAX_LINES + 1), /fix is small/, /too big/);
 test("exactly at the limit is fine", () => {
   assert.equal(decide({ ...good(), changedFiles: ["a.py", "b.py", "c.py"], changedLines: MAX_LINES }).result, "gift");
+});
+
+// Rule 8
+const SAME = /same answers before and after/;
+coal("something nearby changed", (e) => e.nearby.push(look("['found']", "[]")), SAME, /something you didn't ask for/);
+coal("something nearby changed only once", (e) => (e.nearby[0]!.after[1] = { ok: true, text: "2" }), SAME, /something you didn't ask for/);
+coal("the fixed code crashes in a new way", (e) => (e.nearby[0]!.after = [{ ok: false, text: "raises NameError" }, { ok: false, text: "raises NameError" }]), SAME, /something you didn't ask for/);
+coal("nothing nearby was checked", (e) => (e.nearby = []), SAME, /couldn't check what else/);
+coal("too few usable checks", (e) => (e.nearby[0] = look("raises TypeError", "raises TypeError", false)), SAME, /couldn't check what else/);
+test("a check that was never steady is ignored", () => {
+  const e = good();
+  e.nearby.push({ ...look("1", "2"), before: [{ ok: true, text: "1" }, { ok: true, text: "3" }] });
+  assert.equal(decide(e).result, "gift");
 });

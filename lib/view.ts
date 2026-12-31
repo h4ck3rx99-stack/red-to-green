@@ -30,6 +30,8 @@ export type RunView = {
     patch: string | null;
     explanation: string | null;
     checks: Check[];
+    /** Behaviour the wish didn't mention, looked at with and without the fix. Older runs have none. */
+    nearby?: { about: string; same: boolean }[];
     /** How many existing tests passed before the fix, and still pass after it. */
     baseline: { before: number; after: number } | null;
     coalReasons: string[];

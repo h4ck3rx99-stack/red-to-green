@@ -92,7 +92,7 @@ export function Landing({
 
       <section className="band" aria-labelledby="proof-title">
         <h2 id="proof-title">How the proof works</h2>
-        <p className="lede">Seven rules decide, and they&apos;re plain code. The AI doesn&apos;t get a vote. Miss one and it&apos;s coal.</p>
+        <p className="lede">Eight rules decide, and they&apos;re plain code. The AI doesn&apos;t get a vote. Miss one and it&apos;s coal.</p>
         <div className="rules">
           {RULES.map((group) => (
             <div key={group.when}>

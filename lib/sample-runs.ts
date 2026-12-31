@@ -9,6 +9,7 @@ const RULES = [
   "The new test passed twice after the fix",
   "Every test that passed before still passes",
   "The fix is small: at most 3 files and 80 lines",
+  "Nearby behaviour gave the same answers before and after the fix",
 ];
 
 const START = Date.parse("2026-12-31T10:00:00Z");

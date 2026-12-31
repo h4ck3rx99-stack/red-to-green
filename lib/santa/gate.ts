@@ -2,10 +2,11 @@
 // A gift is wrapped only if every check passes.
 
 import { isProtected } from "./paths";
-import type { Check, Evidence, TestResult, TestRun, Verdict } from "./types";
+import type { Check, Evidence, NearbyCheck, TestResult, TestRun, Verdict } from "./types";
 
 export const MAX_FILES = 3;
 export const MAX_LINES = 80;
+export const MIN_NEARBY = 3;
 
 /** These mean the test itself is broken, not that it found a bug. */
 const BROKEN_TEST = ["SyntaxError", "ImportError", "NameError", "FixtureLookupError"];
@@ -57,6 +58,13 @@ export function newlyBroken(before: TestRun, after: TestRun): string[] {
   return [...passedIds(before)].filter((id) => !now.has(id));
 }
 
+/** A check is usable if it gave the same real answer twice on the original code. */
+export const isUsable = ({ before }: NearbyCheck) => before.length === 2 && before.every((o) => o.ok && o.text === before[0]!.text);
+
+/** Usable checks whose answer is different after the fix. */
+export const sideEffects = (checks: NearbyCheck[]) =>
+  checks.filter((c) => isUsable(c) && (c.after.length !== 2 || c.after.some((o) => o.text !== c.before[0]!.text)));
+
 export function decide(e: Evidence): Verdict {
   const redTwice = e.red.length === 2 && e.red.every(isRed);
   const honest = provenRed(e.red, e.testPath);
@@ -68,6 +76,9 @@ export function decide(e: Evidence): Verdict {
     e.baselineBefore !== null && e.baselineAfter !== null && newlyBroken(e.baselineBefore, e.baselineAfter).length === 0;
   const small = touched && e.changedFiles.length <= MAX_FILES && e.changedLines > 0 && e.changedLines <= MAX_LINES;
 
+  const changedNearby = sideEffects(e.nearby).length > 0;
+  const nearbySame = !changedNearby && e.nearby.filter(isUsable).length >= MIN_NEARBY;
+
   const checks: Check[] = [
     { rule: "The new test failed twice before the fix", passed: redTwice },
     { rule: "It failed because of the bug, not because the test was broken", passed: honest },
@@ -76,6 +87,7 @@ export function decide(e: Evidence): Verdict {
     { rule: "The new test passed twice after the fix", passed: greenTwice },
     { rule: "Every test that passed before still passes", passed: nothingBroke },
     { rule: `The fix is small: at most ${MAX_FILES} files and ${MAX_LINES} lines`, passed: small },
+    { rule: "Nearby behaviour gave the same answers before and after the fix", passed: nearbySame },
   ];
 
   // Later checks mean nothing until the bug is proven and a fix exists, so stop at the first cause.
@@ -88,6 +100,8 @@ export function decide(e: Evidence): Verdict {
     if (!small) reasons.push("My fix was too big to be a gift.");
     if (!greenTwice) reasons.push("I made the bug happen, but my fix didn't make it go away.");
     else if (!nothingBroke) reasons.push("My fix worked but broke another test, so I threw it away.");
+    else if (changedNearby) reasons.push("My fix worked but also changed something you didn't ask for, so I threw it away.");
+    else if (!nearbySame) reasons.push("My fix worked, but I couldn't check what else it might have changed.");
   }
 
   return { result: checks.every((c) => c.passed) ? "gift" : "coal", reasons, checks };

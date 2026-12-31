@@ -224,6 +224,7 @@
   .take .button-quiet:hover { background: var(--sheet); }
   .pair { display: grid; gap: 1rem; }
   .details details { margin-top: 1rem; }
+  .nearby { margin: 0.5rem 0 1rem; padding-left: 1.25rem; list-style: disc; overflow-wrap: anywhere; }
   summary { display: list-item; padding-block: 0.625rem; min-height: 44px; font-weight: 650; }
   summary code { margin-left: 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; overflow-wrap: anywhere; }
   .checks { margin-block: 1rem; border-top: 1px solid var(--line); }

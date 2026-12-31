@@ -23,5 +23,21 @@
       }
     ],
     "explanation": "The leftover paise were dropped by whole-number division. They are now shared out one each, starting with the first person."
+  },
+  "nearby": {
+    "checks": [
+      {
+        "about": "A bill that divides evenly",
+        "code": "from bill_splitter import split_evenly\nresult = split_evenly(90, ['Asha', 'Ben', 'Chitra'])"
+      },
+      {
+        "about": "One person pays everything",
+        "code": "from bill_splitter import split_evenly\nresult = split_evenly(101, ['Asha'])"
+      },
+      {
+        "about": "Nobody to split with",
+        "code": "from bill_splitter import split_evenly\nresult = split_evenly(100, [])"
+      }
+    ]
   }
 }

@@ -50,6 +50,12 @@ export function Gift({ run }: { run: RunView }) {
           <section aria-labelledby="gate">
             <h2 id="gate">The proof</h2>
             <Checks checks={result.checks} />
+            {!!result.nearby?.length && (
+              <details>
+                <summary>{result.nearby.length} nearby things that stayed the same</summary>
+                <ul className="nearby">{result.nearby.map((c, i) => <li key={i}>{c.about}</li>)}</ul>
+              </details>
+            )}
             {result.baseline && (
               <p>
                 {result.baseline.before === 0

@@ -18,6 +18,12 @@ export type TestRun = {
   output: string;
 };
 
+/** What a check answered. "ok" is false when the check itself was broken. */
+export type Observation = { ok: boolean; text: string };
+
+/** One look at behaviour the wish doesn't mention, on the original code and on the fixed code. */
+export type NearbyCheck = { about: string; code: string; before: Observation[]; after: Observation[] };
+
 /** Everything the gate looks at. Collected by our code, never by the model. */
 export type Evidence = {
   testPath: string | null;
@@ -29,6 +35,7 @@ export type Evidence = {
   changedLines: number;
   baselineBefore: TestRun | null;
   baselineAfter: TestRun | null;
+  nearby: NearbyCheck[];
 };
 
 export type Check = { rule: string; passed: boolean };

@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import recordedFile from "@/data/recorded.json";
 import { spentUsd, ledgerFor, totalBudget } from "./budget";
 import { locked, pool } from "./db";
-import { failures, passedIds } from "./santa/gate";
+import { failures, passedIds, isUsable, sideEffects } from "./santa/gate";
 import { openAiAsk, type Ask } from "./santa/model";
 import { runSanta } from "./santa/run";
 import type { RunResult } from "./santa/types";
@@ -120,6 +120,7 @@ function toView(row: Row, events: RunView["events"]): RunView {
       testName: (red && failures(red)[0]?.id.split("::").at(-1)) ?? null,
       testPath: e?.evidence.testPath ?? null, testCode: e?.testCode ?? null,
       diff: row.diff, patch: e?.patch ?? null, explanation: row.explanation, checks: e?.checks ?? [],
+      nearby: (e?.evidence.nearby ?? []).filter(isUsable).map((c) => ({ about: c.about, same: sideEffects([c]).length === 0 })),
       baseline: before && after ? { before: before.size, after: [...before].filter((t) => after.has(t)).length } : null,
       coalReasons: row.coal_reasons ?? [], tried: e?.tried ?? [], lastOutput: e?.lastOutput ?? null,
       seconds: e?.timings.total ? Math.round(e.timings.total / 1000) : null,

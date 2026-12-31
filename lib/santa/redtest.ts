@@ -22,6 +22,7 @@ const TASK = (path: string) => `Write ONE new pytest file, saved as ${path}, tha
 - One test function for the bug if possible, two at most, with clear names.
 - Then add ONE function whose name starts with test_still_. It checks three to six nearby inputs that already give the right answer today and that a careless fix could break: just outside the edges of the bug, similar-looking values, other kinds of input the same code accepts. It must pass now and after the fix. Only include results you're sure of from the code.
 - Check the correct behaviour with plain asserts. Test through the project's public functions as its own tests do.
+- Assert only what the wish or the code makes certain. If you would have to guess exact spacing, order or wording, check the part you know instead.
 - Don't mock the code under test. No network, no sleeping, no timing checks, no current date, no randomness, no skips.
 - Import only the project, pytest and the standard library.
 - Some code may be left out. If the wish says exactly what goes wrong, write the test from the wish.

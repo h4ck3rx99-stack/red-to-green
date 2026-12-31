@@ -36,10 +36,13 @@ export async function proposeFix(
   context: string,
   test: { path: string; code: string; output: string },
   timeoutMs: number,
-  failed?: { diff: string; output: string },
+  failed?: { diff: string; output: string; sideEffect?: boolean },
 ): Promise<Fix> {
+  const why = failed?.sideEffect
+    ? "An earlier fix made the test pass, but it also changed answers the wish didn't ask to change. It was removed, and the files are back to how they are shown above. Fix the bug again and keep those answers exactly as they were before."
+    : "An earlier fix failed and was removed. The files are back to how they are shown above. Find the real cause.";
   const retry = failed
-    ? `\n\nAn earlier fix failed and was removed. The files are back to how they are shown above. Find the real cause.\n<output>\n${failed.diff}\n---\n${failed.output.slice(-4000)}\n</output>`
+    ? `\n\n${why}\n<output>\n${failed.diff}\n---\n${failed.output.slice(-4000)}\n</output>`
     : "";
   return (await ask({
     step: failed ? "fix-retry" : "fix",
