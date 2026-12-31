@@ -2,7 +2,7 @@
 // A gift is wrapped only if every check passes.
 
 import { isProtected } from "./paths";
-import type { Check, Evidence, NearbyCheck, TestResult, TestRun, Verdict } from "./types";
+import type { Check, Evidence, NearbyCheck, Observation, TestResult, TestRun, Verdict } from "./types";
 
 export const MAX_FILES = 3;
 export const MAX_LINES = 80;
@@ -61,9 +61,13 @@ export function newlyBroken(before: TestRun, after: TestRun): string[] {
 /** A check is usable if it gave the same real answer twice on the original code. */
 export const isUsable = ({ before }: NearbyCheck) => before.length === 2 && before.every((o) => o.ok && o.text === before[0]!.text);
 
+/** The same answer, or a more specific kind of the same error, which code that caught the old one still catches. */
+const sameAnswer = (before: Observation, after: Observation) =>
+  after.text === before.text || (!!before.errorTypes?.[0] && !!after.errorTypes?.includes(before.errorTypes[0]));
+
 /** Usable checks whose answer is different after the fix. */
 export const sideEffects = (checks: NearbyCheck[]) =>
-  checks.filter((c) => isUsable(c) && (c.after.length !== 2 || c.after.some((o) => o.text !== c.before[0]!.text)));
+  checks.filter((c) => isUsable(c) && (c.after.length !== 2 || c.after.some((o) => !sameAnswer(c.before[0]!, o))));
 
 export function decide(e: Evidence): Verdict {
   const redTwice = e.red.length === 2 && e.red.every(isRed);

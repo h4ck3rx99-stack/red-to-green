@@ -19,7 +19,13 @@ export type TestRun = {
 };
 
 /** What a check answered. "ok" is false when the check itself was broken. */
-export type Observation = { ok: boolean; text: string };
+export type Observation = {
+  ok: boolean;
+  /** The answer, or "raises SomeError". */
+  text: string;
+  /** The error's class and its parents, if it raised one. */
+  errorTypes?: string[];
+};
 
 /** One look at behaviour the wish doesn't mention, on the original code and on the fixed code. */
 export type NearbyCheck = { about: string; code: string; before: Observation[]; after: Observation[] };

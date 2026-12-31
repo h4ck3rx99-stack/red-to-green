@@ -1,0 +1,1018 @@
+[
+  {
+    "fix": "second/vi3k6i5__flashtext",
+    "usable": 5,
+    "sideEffects": 1,
+    "checks": [
+      {
+        "about": "Case-insensitive span for Turkish dotted match",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('İ')\ntext = 'İx'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "about": "Case-insensitive spans after Greek sigma expansion",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('ab')\ntexts = ['Σ ab', 'ς ab']\nresult = [kp.extract_keywords(t, span_info=True) for t in texts]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[[('ab', 2, 4)], [('ab', 2, 4)]]"
+          },
+          {
+            "ok": true,
+            "text": "[[('ab', 2, 4)], [('ab', 2, 4)]]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[[('ab', 2, 4)], [('ab', 2, 4)]]"
+          },
+          {
+            "ok": true,
+            "text": "[[('ab', 2, 4)], [('ab', 2, 4)]]"
+          }
+        ]
+      },
+      {
+        "about": "Final keyword span after expanding character",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('apple')\ntext = 'İ apple'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('apple', 3, 8)]"
+          },
+          {
+            "ok": true,
+            "text": "[('apple', 3, 8)]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('apple', 2, 7)]"
+          },
+          {
+            "ok": true,
+            "text": "[('apple', 2, 7)]"
+          }
+        ]
+      },
+      {
+        "about": "Case-sensitive span unchanged with dotted character",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=True)\nkp.add_keyword('Bay Area')\ntext = 'İ I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          }
+        ]
+      },
+      {
+        "about": "Extraction without span after expanding character",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Bay Area')\nkp.add_keyword('Apple')\ntext = 'İ I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=False)",
+        "before": [
+          {
+            "ok": true,
+            "text": "['Apple', 'Bay Area']"
+          },
+          {
+            "ok": true,
+            "text": "['Apple', 'Bay Area']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['Apple', 'Bay Area']"
+          },
+          {
+            "ok": true,
+            "text": "['Apple', 'Bay Area']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/vi3k6i5__flashtext",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "End span after expanding lowercase",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('strasse', 'street')\ntext = 'Meet at STRAẞE'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "about": "Slicing final expanded-case match",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('strasse')\ntext = 'Go STRAẞE'\nresult = [(kw, text[start:end]) for kw, start, end in kp.extract_keywords(text, span_info=True)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "about": "Multiple expanded lowercase spans",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('strasse')\nkp.add_keyword('gross')\ntext = 'STRAẞE and GROẞ'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]"
+          },
+          {
+            "ok": true,
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "about": "Case-sensitive spans stay unchanged",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=True)\nkp.add_keyword('Bay Area')\ntext = 'İ I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]"
+          }
+        ]
+      },
+      {
+        "about": "Normal ASCII insensitive spans unchanged",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Big Apple', 'New York')\nkp.add_keyword('Bay Area')\ntext = 'I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('New York', 7, 16), ('Bay Area', 21, 29)]"
+          },
+          {
+            "ok": true,
+            "text": "[('New York', 7, 16), ('Bay Area', 21, 29)]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('New York', 7, 16), ('Bay Area', 21, 29)]"
+          },
+          {
+            "ok": true,
+            "text": "[('New York', 7, 16), ('Bay Area', 21, 29)]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/keleshev__schema",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Literal wrapping a type schema",
+        "code": "from schema import Schema, Literal\n\nresult = [\n    Schema(Literal(int)).validate(7),\n    Schema(Literal(str)).validate('abc'),\n]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[7, 'abc']"
+          },
+          {
+            "ok": true,
+            "text": "[7, 'abc']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          }
+        ]
+      },
+      {
+        "about": "Literal wrapping a list schema",
+        "code": "from schema import Schema, Literal\n\nresult = Schema(Literal([int])).validate([1, 2, 3])",
+        "before": [
+          {
+            "ok": true,
+            "text": "[1, 2, 3]"
+          },
+          {
+            "ok": true,
+            "text": "[1, 2, 3]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          }
+        ]
+      },
+      {
+        "about": "Literal wrapping a dict schema",
+        "code": "from schema import Schema, Literal\n\nresult = Schema(Literal({'count': int})).validate({'count': 4})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'count': 4}"
+          },
+          {
+            "ok": true,
+            "text": "{'count': 4}"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          }
+        ]
+      },
+      {
+        "about": "Tuple key used as key schema",
+        "code": "from schema import Schema\n\nresult = Schema({(str, int): str}).validate({('a', 1): 'one', (2, 'b'): 'two'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('a', 1): 'one', (2, 'b'): 'two'}"
+          },
+          {
+            "ok": true,
+            "text": "{('a', 1): 'one', (2, 'b'): 'two'}"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      },
+      {
+        "about": "Tuple key schema with extra keys ignored",
+        "code": "from schema import Schema\n\nresult = Schema({(str, int): int}, ignore_extra_keys=True).validate({('x', 3): 9, 'extra': 'kept out'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('x', 3): 9}"
+          },
+          {
+            "ok": true,
+            "text": "{('x', 3): 9}"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/Alir3z4__html2text",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Inline code pipes inside table cells",
+        "code": "import html2text\n\nh = html2text.HTML2Text()\nh.body_width = 0\nresult = h.handle('<table><tr><td><code>a | b</code></td></tr></table>')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'`a | b`  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'`a | b`  \\n---\\n'"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'`a \\\\| b`  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'`a \\\\| b`  \\n---\\n'"
+          }
+        ]
+      },
+      {
+        "about": "Keyboard tag pipes inside table cells",
+        "code": "import html2text\n\nh = html2text.HTML2Text()\nh.body_width = 0\nresult = h.handle('<table><tr><td><kbd>Ctrl | Alt</kbd></td></tr></table>')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'`Ctrl | Alt`  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'`Ctrl | Alt`  \\n---\\n'"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'`Ctrl \\\\| Alt`  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'`Ctrl \\\\| Alt`  \\n---\\n'"
+          }
+        ]
+      },
+      {
+        "about": "Preformatted pipes inside table cells",
+        "code": "import html2text\n\nh = html2text.HTML2Text()\nh.body_width = 0\nresult = h.handle('<table><tr><td><pre>a | b</pre></td></tr></table>')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'\\n    a | b  \\n  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'\\n    a | b  \\n  \\n---\\n'"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'\\n    a \\\\| b  \\n  \\n---\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'\\n    a \\\\| b  \\n  \\n---\\n'"
+          }
+        ]
+      },
+      {
+        "about": "Malformed table should not affect following paragraph",
+        "code": "import html2text\n\nh = html2text.HTML2Text()\nh.body_width = 0\nresult = h.handle('<table><tr><td>x</table><p>outside a | b</p>')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'xoutside a | b\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'xoutside a | b\\n'"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'xoutside a \\\\| b\\n'"
+          },
+          {
+            "ok": true,
+            "text": "'xoutside a \\\\| b\\n'"
+          }
+        ]
+      },
+      {
+        "about": "Parser reuse after malformed table",
+        "code": "import html2text\n\nh = html2text.HTML2Text()\nh.body_width = 0\nfirst = h.handle('<table><tr><td>x</table>')\nsecond = h.handle('outside a | b')\nresult = [first, second]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['x\\n', 'outside a | b\\n']"
+          },
+          {
+            "ok": true,
+            "text": "['x\\n', 'outside a | b\\n']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['x\\n', 'outside a \\\\| b\\n']"
+          },
+          {
+            "ok": true,
+            "text": "['x\\n', 'outside a \\\\| b\\n']"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/keleshev__schema",
+    "usable": 5,
+    "sideEffects": 3,
+    "checks": [
+      {
+        "about": "Unmatched key __ne__ side effects",
+        "code": "import schema\n\nclass K:\n    count = 0\n    def __hash__(self): return 1\n    def __eq__(self, other): return False\n    def __ne__(self, other):\n        K.count += 1\n        return True\n\nschema.Schema({str: int, K(): int}).validate({'a': 1})\nresult = K.count",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      },
+      {
+        "about": "Unmatched key __ne__ raising",
+        "code": "import schema\n\nclass K:\n    def __hash__(self): return 1\n    def __eq__(self, other): return False\n    def __ne__(self, other):\n        raise RuntimeError('ne called')\n\nschema.Schema({str: int, K(): int}).validate({'a': 1})\nresult = 'validated'",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ],
+        "after": [
+          {
+            "ok": false,
+            "text": "raises RuntimeError"
+          },
+          {
+            "ok": false,
+            "text": "raises RuntimeError"
+          }
+        ]
+      },
+      {
+        "about": "Earlier broad tuple key selection",
+        "code": "import schema\n\ns = schema.Schema({('a', 'b'): int, ('b', 'b'): str})\nresult = s.validate({('b', 'b'): 'ok'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      },
+      {
+        "about": "Earlier broad frozenset key selection",
+        "code": "import schema\n\ns = schema.Schema({frozenset({'a', 'b'}): int, frozenset({'b'}): str})\nresult = s.validate({frozenset({'b'}): 'ok'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      },
+      {
+        "about": "Tuple key exact-match side effects",
+        "code": "import schema\n\nclass K:\n    count = 0\n    def __hash__(self): return 2\n    def __eq__(self, other): return isinstance(other, K)\n    def __ne__(self, other):\n        K.count += 1\n        return not self.__eq__(other)\n\nk = K()\nschema.Schema({('x',): int, (k,): int}).validate({('x',): 1})\nresult = K.count",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/mewwts__addict",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Preserves identity of nested plain lists",
+        "code": "from addict import Dict\ninner = [1, 2]\nd = Dict()\nd['x'] = [inner]\nout = d.to_dict()\nresult = out['x'][0] is inner",
+        "before": [
+          {
+            "ok": true,
+            "text": "True"
+          },
+          {
+            "ok": true,
+            "text": "True"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "False"
+          },
+          {
+            "ok": true,
+            "text": "False"
+          }
+        ]
+      },
+      {
+        "about": "Handles self-referential nested lists",
+        "code": "from addict import Dict\ninner = []\ninner.append(inner)\nd = Dict()\nd['x'] = [inner]\nout = d.to_dict()\nresult = out['x'][0] is inner",
+        "before": [
+          {
+            "ok": true,
+            "text": "True"
+          },
+          {
+            "ok": true,
+            "text": "True"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises RecursionError"
+          },
+          {
+            "ok": true,
+            "text": "raises RecursionError"
+          }
+        ]
+      },
+      {
+        "about": "Leaves nested namedtuples usable",
+        "code": "from addict import Dict\nfrom collections import namedtuple\nPoint = namedtuple('Point', 'x y')\nd = Dict()\nd['x'] = [Point(1, 2)]\nout = d.to_dict()\nresult = out['x'][0].x + out['x'][0].y",
+        "before": [
+          {
+            "ok": true,
+            "text": "3"
+          },
+          {
+            "ok": true,
+            "text": "3"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          },
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          }
+        ]
+      },
+      {
+        "about": "Leaves nested custom lists alone",
+        "code": "from addict import Dict\nclass NoArgList(list):\n    def __init__(self):\n        super(NoArgList, self).__init__([3, 4])\ninner = NoArgList()\nd = Dict()\nd['x'] = [inner]\nout = d.to_dict()\nresult = list(out['x'][0])",
+        "before": [
+          {
+            "ok": true,
+            "text": "[3, 4]"
+          },
+          {
+            "ok": true,
+            "text": "[3, 4]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          },
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          }
+        ]
+      },
+      {
+        "about": "Leaves nested custom tuples alone",
+        "code": "from addict import Dict\nclass Pair(tuple):\n    def __new__(cls, a, b):\n        return tuple.__new__(cls, (a, b))\ninner = Pair(5, 6)\nd = Dict()\nd['x'] = [inner]\nout = d.to_dict()\nresult = list(out['x'][0])",
+        "before": [
+          {
+            "ok": true,
+            "text": "[5, 6]"
+          },
+          {
+            "ok": true,
+            "text": "[5, 6]"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          },
+          {
+            "ok": true,
+            "text": "raises TypeError"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/gweis__isodate",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Extended complete month 13 error type",
+        "code": "import isodate\nresult = isodate.parse_date('1985-13-10').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          }
+        ]
+      },
+      {
+        "about": "Basic complete month 13 error type",
+        "code": "import isodate\nresult = isodate.parse_date('19851310').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          }
+        ]
+      },
+      {
+        "about": "Extended reduced month 13 error type",
+        "code": "import isodate\nresult = isodate.parse_date('1985-13').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          }
+        ]
+      },
+      {
+        "about": "Basic reduced month 13 error type",
+        "code": "import isodate\nresult = isodate.parse_date('198513').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          }
+        ]
+      },
+      {
+        "about": "Datetime with month 13 error type",
+        "code": "import isodate\nresult = isodate.parse_datetime('1985-13-10T12:00:00').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/jaraco__inflect",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Lowercase measurement abbreviations before digits",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(x) for x in ['m3 sample', 'l2 cache', 'h2 blocker']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a m3 sample', 'a l2 cache', 'a h2 blocker']"
+          },
+          {
+            "ok": true,
+            "text": "['a m3 sample', 'a l2 cache', 'a h2 blocker']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an m3 sample', 'an l2 cache', 'an h2 blocker']"
+          },
+          {
+            "ok": true,
+            "text": "['an m3 sample', 'an l2 cache', 'an h2 blocker']"
+          }
+        ]
+      },
+      {
+        "about": "Lowercase model-like tokens before digits",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(x) for x in ['s3 bucket', 'r2 unit', 'n1 test']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a s3 bucket', 'a r2 unit', 'a n1 test']"
+          },
+          {
+            "ok": true,
+            "text": "['a s3 bucket', 'a r2 unit', 'a n1 test']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an s3 bucket', 'an r2 unit', 'an n1 test']"
+          },
+          {
+            "ok": true,
+            "text": "['an s3 bucket', 'an r2 unit', 'an n1 test']"
+          }
+        ]
+      },
+      {
+        "about": "Formula-style tokens before digits",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(x) for x in ['f1 score', 'x2 value', 'm1 money supply']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a f1 score', 'a x2 value', 'a m1 money supply']"
+          },
+          {
+            "ok": true,
+            "text": "['a f1 score', 'a x2 value', 'a m1 money supply']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an f1 score', 'an x2 value', 'an m1 money supply']"
+          },
+          {
+            "ok": true,
+            "text": "['an f1 score', 'an x2 value', 'an m1 money supply']"
+          }
+        ]
+      },
+      {
+        "about": "Numbers embedded in ordinary words",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(x) for x in ['8ball table', '11fold increase', '18wheeler']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a 8ball table', 'a 11fold increase', 'a 18wheeler']"
+          },
+          {
+            "ok": true,
+            "text": "['a 8ball table', 'a 11fold increase', 'a 18wheeler']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an 8ball table', 'an 11fold increase', 'an 18wheeler']"
+          },
+          {
+            "ok": true,
+            "text": "['an 8ball table', 'an 11fold increase', 'an 18wheeler']"
+          }
+        ]
+      },
+      {
+        "about": "Existing article replacement on numeric-looking words",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(x) for x in ['a m3 sample', 'a s3 bucket', 'a 8ball table']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a m3 sample', 'a s3 bucket', 'a 8ball table']"
+          },
+          {
+            "ok": true,
+            "text": "['a m3 sample', 'a s3 bucket', 'a 8ball table']"
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an m3 sample', 'an s3 bucket', 'an 8ball table']"
+          },
+          {
+            "ok": true,
+            "text": "['an m3 sample', 'an s3 bucket', 'an 8ball table']"
+          }
+        ]
+      }
+    ]
+  }
+]

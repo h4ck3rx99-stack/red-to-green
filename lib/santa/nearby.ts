@@ -21,9 +21,10 @@ const SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["about", "code"],
+        required: ["about", "right_today", "code"],
         properties: {
           about: { type: "string", description: "What it looks at, in under 12 plain words." },
+          right_today: { type: "string", description: "One short sentence: today's answer, and why it is right and not part of the bug." },
           code: { type: "string", description: "A short Python script that sets a variable named result." },
         },
       },
@@ -42,11 +43,12 @@ export async function writeNearbyChecks(ask: Ask, context: string, diff: string,
 <output>
 ${diff.slice(0, 9000)}
 </output>
-Try to catch it breaking something. Write ${MAX_CHECKS} small checks of behaviour the wish does NOT ask to change. Each will run on the code before and after the fix, and any difference counts as damage.
+Try to catch it breaking something. Write ${MAX_CHECKS} small checks of behaviour that is right today and must stay the same. Each will run on the code before and after the fix, and any difference counts as damage.
 - First compare the removed lines with the added ones. For which inputs would they now act differently, apart from the bug itself? Aim there, one idea per check.
-- Look at what the new code assumes: about types, order, length, position, characters in other languages, empty or missing values, options that are switched on or off, and other callers of the changed lines.
+- Look for work that used to be done one way and is now done another: whole or piece by piece, once or repeatedly, on every type or only some. Try inputs where that matters, such as neighbouring parts that affect each other, words in other languages, empty values, options, and other callers of the changed lines.
+- Use inputs a real user of this project could plausibly have. No self-referencing data, booby-trapped classes or tests of object identity.
+- The wish may name one example of a wider mistake. Other inputs with that same mistake are wrong today too, so leave them out. In "right_today", say why today's answer is right. If you can't, pick another input.
 - Each check is a short script that uses the project's public functions with real inputs and sets "result" to a plain value (text, number, list, dict). Put several related inputs in one check by making result a list.
-- Leave out any input where the wish itself asks for a new answer.
 - Don't assert, print or state what you expect. If an error is the interesting part, let the project's code raise it.
 - Import only the project and the standard library. No files, network, time or randomness.${retry}`,
     schema: SCHEMA,
@@ -63,7 +65,7 @@ import hashlib, json, os, re, subprocess, sys
 
 def observe(code):
     space = {"__name__": "santa_check"}
-    ok = True
+    ok, error_types = True, []
     try:
         exec(compile(code, "<check>", "exec"), space)
         text = repr(space["result"])
@@ -76,10 +78,11 @@ def observe(code):
         # An error counts as an answer only when the project raised it, not when the check itself is broken.
         ok = where not in ("<check>", __file__) and not isinstance(error, (SyntaxError, ImportError, NameError))
         text = "raises " + type(error).__name__
+        error_types = [c.__name__ for c in type(error).__mro__ if c is not object]
     text = re.sub(r"0x[0-9a-fA-F]{6,}", "0x...", text)
     if len(text) > 1500:
         text = text[:1500] + "... " + hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:12]
-    return {"ok": ok, "text": text}
+    return {"ok": ok, "text": text, "errorTypes": error_types}
 
 
 if len(sys.argv) == 4:

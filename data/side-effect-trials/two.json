@@ -1,0 +1,1578 @@
+[
+  {
+    "fix": "second/gweis__isodate",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Valid extended month boundaries",
+        "code": "import isodate\nresult = [isodate.parse_date('1985-01-10').isoformat(), isodate.parse_date('1985-12-10').isoformat()]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['1985-01-10', '1985-12-10']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['1985-01-10', '1985-12-10']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['1985-01-10', '1985-12-10']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['1985-01-10', '1985-12-10']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Valid basic reduced months",
+        "code": "import isodate\nresult = [isodate.parse_date('198501').isoformat(), isodate.parse_date('198512').isoformat()]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['1985-01-01', '1985-12-01']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['1985-01-01', '1985-12-01']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['1985-01-01', '1985-12-01']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['1985-01-01', '1985-12-01']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Default day for reduced month",
+        "code": "import isodate\nresult = isodate.parse_date('1985-03', defaultday=15).isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "'1985-03-15'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'1985-03-15'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'1985-03-15'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'1985-03-15'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Datetime delegates date month parsing",
+        "code": "import isodate\nresult = isodate.parse_datetime('1985-02-10T12:34:56').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "'1985-02-10T12:34:56'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'1985-02-10T12:34:56'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'1985-02-10T12:34:56'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'1985-02-10T12:34:56'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Invalid day stays rejected",
+        "code": "import isodate\nresult = isodate.parse_date('1985-02-30').isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/keleshev__schema",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Exact string key with typed catchall",
+        "code": "from schema import Schema\n\nschema = Schema({'name': str, str: int})\nresult = schema.validate({'name': 'Ada', 'age': 37})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'name': 'Ada', 'age': 37}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'name': 'Ada', 'age': 37}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'name': 'Ada', 'age': 37}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'name': 'Ada', 'age': 37}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Optional literal default with other keys",
+        "code": "from schema import Schema, Optional\n\nschema = Schema({Optional('name', default='unknown'): str, str: int})\nresult = schema.validate({'age': 37})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'age': 37, 'name': 'unknown'}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'age': 37, 'name': 'unknown'}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'age': 37, 'name': 'unknown'}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'age': 37, 'name': 'unknown'}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Forbidden key still rejects",
+        "code": "from schema import Schema, Forbidden\n\nschema = Schema({Forbidden('password'): object, str: object})\nresult = schema.validate({'user': 'ada', 'password': 'secret'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaForbiddenKeyError",
+            "errorTypes": [
+              "SchemaForbiddenKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaForbiddenKeyError",
+            "errorTypes": [
+              "SchemaForbiddenKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaForbiddenKeyError",
+            "errorTypes": [
+              "SchemaForbiddenKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaForbiddenKeyError",
+            "errorTypes": [
+              "SchemaForbiddenKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Hook handler runs on matching key",
+        "code": "from schema import Schema, Hook\n\nseen = []\nschema = Schema({Hook('token', handler=lambda key, data, error: seen.append(key)): str, str: str})\nschema.validate({'token': 'abc', 'name': 'Ada'})\nresult = seen",
+        "before": [
+          {
+            "ok": true,
+            "text": "['token']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['token']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['token']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['token']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Wrong extra key is reported",
+        "code": "from schema import Schema\n\nschema = Schema({'name': str})\nresult = schema.validate({'name': 'Ada', 'age': 37})",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises SchemaWrongKeyError",
+            "errorTypes": [
+              "SchemaWrongKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaWrongKeyError",
+            "errorTypes": [
+              "SchemaWrongKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaWrongKeyError",
+            "errorTypes": [
+              "SchemaWrongKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaWrongKeyError",
+            "errorTypes": [
+              "SchemaWrongKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/vi3k6i5__flashtext",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Case-sensitive spans after dotted I",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=True)\nkp.add_keyword('Bay Area')\ntext = 'İ I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 23, 31)]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Case-insensitive normal ASCII spans",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Bay Area')\nkp.add_keyword('big apple', 'Big Apple')\ntext = 'I love big Apple and Bay Area.'\nresult = [(kw, start, end, text[start:end]) for kw, start, end in kp.extract_keywords(text, span_info=True)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Big Apple', 7, 16, 'big Apple'), ('Bay Area', 21, 29, 'Bay Area')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Big Apple', 7, 16, 'big Apple'), ('Bay Area', 21, 29, 'Bay Area')]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Big Apple', 7, 16, 'big Apple'), ('Bay Area', 21, 29, 'Bay Area')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Big Apple', 7, 16, 'big Apple'), ('Bay Area', 21, 29, 'Bay Area')]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Non-span extraction after dotted I",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Bay Area')\nkp.add_keyword('big apple', 'Big Apple')\ntext = 'İ I love big Apple and Bay Area.'\nresult = kp.extract_keywords(text, span_info=False)",
+        "before": [
+          {
+            "ok": true,
+            "text": "['Big Apple', 'Bay Area']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['Big Apple', 'Bay Area']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['Big Apple', 'Bay Area']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['Big Apple', 'Bay Area']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Final keyword without length-changing lowercase",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Bay Area')\ntext = 'Please visit BAY AREA'\nresult = [(kw, start, end, text[start:end]) for kw, start, end in kp.extract_keywords(text, span_info=True)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 13, 21, 'BAY AREA')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 13, 21, 'BAY AREA')]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 13, 21, 'BAY AREA')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 13, 21, 'BAY AREA')]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Fuzzy spans on ordinary text",
+        "code": "from flashtext import KeywordProcessor\nkp = KeywordProcessor(case_sensitive=False)\nkp.add_keyword('Bay Area')\ntext = 'I moved to Baay Area last year.'\nresult = [(kw, start, end, text[start:end]) for kw, start, end in kp.extract_keywords(text, span_info=True, max_cost=1)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 11, 20, 'Baay Area')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 11, 20, 'Baay Area')]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[('Bay Area', 11, 20, 'Baay Area')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('Bay Area', 11, 20, 'Baay Area')]",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/keleshev__schema",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Tuple schema key accepts typed tuple",
+        "code": "from schema import Schema\n\nschema = Schema({(str, int): str})\nresult = schema.validate({('route', 3): 'ok'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('route', 3): 'ok'}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{('route', 3): 'ok'}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Tuple schema key accepts several matching keys",
+        "code": "from schema import Schema\n\nschema = Schema({(str, int): str})\nresult = sorted(schema.validate({('a', 1): 'one', (2, 'b'): 'two'}).items(), key=repr)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[(('a', 1), 'one'), ((2, 'b'), 'two')]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[(('a', 1), 'one'), ((2, 'b'), 'two')]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Tuple schema key validates transformed values",
+        "code": "from schema import Schema, Use\n\nschema = Schema({(str, int): Use(int)})\nresult = schema.validate({('count', 1): '42'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('count', 1): 42}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{('count', 1): 42}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Tuple schema key allows non-string values",
+        "code": "from schema import Schema\n\nschema = Schema({(str, int): int})\nresult = schema.validate({('score', 7): 99})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('score', 7): 99}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{('score', 7): 99}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Tuple schema key with ignore extras",
+        "code": "from schema import Schema\n\nschema = Schema({(str, int): str}, ignore_extra_keys=True)\nresult = schema.validate({('name', 5): 'bob', 'extra': 'ignored'})",
+        "before": [
+          {
+            "ok": true,
+            "text": "{('name', 5): 'bob'}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{('name', 5): 'bob'}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises SchemaMissingKeyError",
+            "errorTypes": [
+              "SchemaMissingKeyError",
+              "SchemaError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/jmespath__jmespath.py",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Scalar literal values",
+        "code": "import jmespath\nresult = [\n    jmespath.search('`12`', {}),\n    jmespath.search('`\"hello\"`', {}),\n    jmespath.search('`true`', {}),\n    jmespath.search('`null`', {}),\n]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[12, 'hello', True, None]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[12, 'hello', True, None]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[12, 'hello', True, None]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[12, 'hello', True, None]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Unicode literal strings",
+        "code": "import jmespath\nresult = jmespath.search('`\"héllo 世界 🌍\"`', {})",
+        "before": [
+          {
+            "ok": true,
+            "text": "'héllo 世界 🌍'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'héllo 世界 🌍'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'héllo 世界 🌍'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'héllo 世界 🌍'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Literal comparisons",
+        "code": "import jmespath\nresult = [\n    jmespath.search('`5` == `5`', {}),\n    jmespath.search('`5` == `6`', {}),\n    jmespath.search('`\"a\"` != `\"b\"`', {}),\n]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[True, False, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[True, False, True]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[True, False, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[True, False, True]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Literal function arguments",
+        "code": "import jmespath\nresult = [\n    jmespath.search('contains(`\"foobar\"`, `\"oba\"`)', {}),\n    jmespath.search('starts_with(`\"foobar\"`, `\"foo\"`)', {}),\n    jmespath.search('ends_with(`\"foobar\"`, `\"bar\"`)', {}),\n]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Cached compiled scalar literal",
+        "code": "import jmespath\nresult = [jmespath.search('`42`', {}), jmespath.search('`42`', {})]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[42, 42]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[42, 42]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[42, 42]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[42, 42]",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/r1chardj0n3s__parse",
+    "usable": 5,
+    "sideEffects": 1,
+    "checks": [
+      {
+        "about": "Rejects trailing-dot exponent form",
+        "code": "import parse\nresult = [parse.parse('{:e}', s) is None for s in ['1.e5', '1.e-10', '-2.e+3']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[True, True, True]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[False, False, False]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[False, False, False]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Parses decimal scientific notation",
+        "code": "import parse\nresult = [parse.parse('{:e}', s).fixed[0] for s in ['1.5e5', '.5e2', '0.25E-3']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[150000.0, 50.0, 0.00025]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, 50.0, 0.00025]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[150000.0, 50.0, 0.00025]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, 50.0, 0.00025]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Parses uppercase E format type",
+        "code": "import parse\nresult = [parse.parse('{:E}', s).fixed[0] for s in ['1.5E5', '1.5e-2']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[150000.0, 0.015]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, 0.015]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[150000.0, 0.015]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, 0.015]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Preserves numeric sign handling",
+        "code": "import parse\nresult = [parse.parse('{:e}', s).fixed[0] for s in ['-1.5e+5', '+1.5e-5', ' 1.5e5']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[-150000.0, 1.5e-05, 150000.0]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[-150000.0, 1.5e-05, 150000.0]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[-150000.0, 1.5e-05, 150000.0]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[-150000.0, 1.5e-05, 150000.0]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Respects neighbouring literal text",
+        "code": "import parse\nok = parse.parse('{:e}kg', '1.5e5kg')\nbad = parse.parse('{:e}kg', '1.5e5lbs')\nresult = [ok.fixed[0], bad is None]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[150000.0, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, True]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[150000.0, True]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[150000.0, True]",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/savoirfairelinux__num2words",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Catalan twenties with units",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (21, 22, 29)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-dosè', 'vint-i-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-dosè', 'vint-i-novè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-dosè', 'vint-i-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-dosè', 'vint-i-novè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan thirties with units",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (31, 32, 39)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-dosè', 'trenta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-dosè', 'trenta-novè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-dosè', 'trenta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-dosè', 'trenta-novè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Later Catalan tens with units",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (41, 58, 67, 76)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['quaranta-unè', 'cinquanta-vuitè', 'seixanta-setè', 'setanta-sisè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['quaranta-unè', 'cinquanta-vuitè', 'seixanta-setè', 'setanta-sisè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['quaranta-unè', 'cinquanta-vuitè', 'seixanta-setè', 'setanta-sisè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['quaranta-unè', 'cinquanta-vuitè', 'seixanta-setè', 'setanta-sisè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Upper Catalan ordinal boundary",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (99, 100)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['noranta-novè', 'centè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['noranta-novè', 'centè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['noranta-novè', 'centè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['noranta-novè', 'centè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan numeric ordinal suffixes",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal_num') for n in (30, 40, 90)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/jaraco__inflect",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Numbers beginning with one hundred",
+        "code": "import inflect\nengine = inflect.engine()\nresult = engine.a('110 volt outlet')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'a 110 volt outlet'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'a 110 volt outlet'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'a 110 volt outlet'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'a 110 volt outlet'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "One-eighty numeric phrases",
+        "code": "import inflect\nengine = inflect.engine()\nresult = engine.a('180-degree turn')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'a 180-degree turn'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'a 180-degree turn'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'a 180-degree turn'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'a 180-degree turn'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Nearby teen numbers not vowel-starting",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(text) for text in ['12th player', '17th attempt', '19th century']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['a 12th player', 'a 17th attempt', 'a 19th century']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['a 12th player', 'a 17th attempt', 'a 19th century']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['a 12th player', 'a 17th attempt', 'a 19th century']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['a 12th player', 'a 17th attempt', 'a 19th century']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "U codes with you sound",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(text) for text in ['U2 song', 'U238 atom', 'U-shaped bend']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['an U2 song', 'an U238 atom', 'a U-shaped bend']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['an U2 song', 'an U238 atom', 'a U-shaped bend']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an U2 song', 'an U238 atom', 'a U-shaped bend']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['an U2 song', 'an U238 atom', 'a U-shaped bend']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Existing dotted abbreviation handling",
+        "code": "import inflect\nengine = inflect.engine()\nresult = [engine.a(text) for text in ['X. ray', 'M. Night film', 'F. Scott novel']]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['an X. ray', 'an M. Night film', 'an F. Scott novel']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['an X. ray', 'an M. Night film', 'an F. Scott novel']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['an X. ray', 'an M. Night film', 'an F. Scott novel']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['an X. ray', 'an M. Night film', 'an F. Scott novel']",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "second/mewwts__addict",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Top-level Dict inside a list",
+        "code": "from addict import Dict\n\nresult = Dict({'items': [{'a': 1}, {'b': 2}]}).to_dict()",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'items': [{'a': 1}, {'b': 2}]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [{'a': 1}, {'b': 2}]}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'items': [{'a': 1}, {'b': 2}]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [{'a': 1}, {'b': 2}]}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Top-level Dict inside a tuple",
+        "code": "from addict import Dict\n\nresult = Dict({'items': ({'a': 1}, {'b': 2})}).to_dict()",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'items': ({'a': 1}, {'b': 2})}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': ({'a': 1}, {'b': 2})}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'items': ({'a': 1}, {'b': 2})}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': ({'a': 1}, {'b': 2})}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Plain nested lists without Dicts",
+        "code": "from addict import Dict\n\nresult = Dict({'items': [[1, 2], ['é', None], []]}).to_dict()",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'items': [[1, 2], ['é', None], []]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [[1, 2], ['é', None], []]}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'items': [[1, 2], ['é', None], []]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [[1, 2], ['é', None], []]}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Mixed primitive values in lists",
+        "code": "from addict import Dict\n\nresult = Dict({'items': [1, 'hello', None, True, 2.5, {'x': 3}]}).to_dict()",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'items': [1, 'hello', None, True, 2.5, {'x': 3}]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [1, 'hello', None, True, 2.5, {'x': 3}]}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'items': [1, 'hello', None, True, 2.5, {'x': 3}]}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'items': [1, 'hello', None, True, 2.5, {'x': 3}]}",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Nested Dict value outside lists",
+        "code": "from addict import Dict\n\nresult = Dict({'outer': {'inner': {'value': 4}}}).to_dict()",
+        "before": [
+          {
+            "ok": true,
+            "text": "{'outer': {'inner': {'value': 4}}}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'outer': {'inner': {'value': 4}}}",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "{'outer': {'inner': {'value': 4}}}",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "{'outer': {'inner': {'value': 4}}}",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "fresh/pytoolz__toolz",
+    "usable": 5,
+    "sideEffects": 1,
+    "checks": [
+      {
+        "about": "Zero tail exhausts one-shot iterators",
+        "code": "from toolz import tail\nit = iter([10, 20, 30])\nhead = list(tail(0, it))\nrest = list(it)\nresult = [head, rest]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[[], []]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[[], []]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[[], [10, 20, 30]]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[[], [10, 20, 30]]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Positive tail of a list",
+        "code": "from toolz import tail\nresult = tail(2, [10, 20, 30, 40])",
+        "before": [
+          {
+            "ok": true,
+            "text": "[30, 40]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[30, 40]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[30, 40]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[30, 40]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Positive tail of an iterator",
+        "code": "from toolz import tail\nit = iter([10, 20, 30, 40])\nresult = [list(tail(2, it)), list(it)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "[[30, 40], []]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[[30, 40], []]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[[30, 40], []]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[[30, 40], []]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Oversized tail keeps whole sequence",
+        "code": "from toolz import tail\nresult = tail(10, [1, 2, 3])",
+        "before": [
+          {
+            "ok": true,
+            "text": "[1, 2, 3]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[1, 2, 3]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[1, 2, 3]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[1, 2, 3]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Last uses one-item tail",
+        "code": "from toolz import last\nresult = last('abc')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'c'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'c'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'c'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'c'",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  }
+]

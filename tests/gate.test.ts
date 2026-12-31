@@ -138,3 +138,12 @@ test("a check that was never steady is ignored", () => {
   e.nearby.push({ ...look("1", "2"), before: [{ ok: true, text: "1" }, { ok: true, text: "3" }] });
   assert.equal(decide(e).result, "gift");
 });
+
+const raises = (...errorTypes: string[]) => [0, 1].map(() => ({ ok: true, text: `raises ${errorTypes[0]}`, errorTypes }));
+test("a more specific kind of the same error is not a side effect", () => {
+  const e = good();
+  e.nearby.push({ about: "", code: "", before: raises("ValueError", "Exception"), after: raises("DateError", "ValueError", "Exception") });
+  assert.equal(decide(e).result, "gift");
+});
+coal("a different error", (e) => e.nearby.push({ about: "", code: "", before: raises("DateError", "ValueError"), after: raises("ValueError") }), SAME, /something you didn't ask for/);
+coal("an error where there was an answer", (e) => e.nearby.push({ ...look("1"), after: raises("ValueError") }), SAME, /something you didn't ask for/);
