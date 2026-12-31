@@ -1,0 +1,239 @@
+[
+  {
+    "fix": "second/gweis__isodate",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Extended complete month above twelve",
+        "code": "import isodate\nresult = isodate.parse_date(\"1985-13-10\").isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Basic complete month above twelve",
+        "code": "import isodate\nresult = isodate.parse_date(\"19851310\").isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Extended reduced month above twelve",
+        "code": "import isodate\nresult = isodate.parse_date(\"1985-13\").isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Basic reduced month above twelve",
+        "code": "import isodate\nresult = isodate.parse_date(\"198513\").isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      },
+      {
+        "about": "Datetime date part bad month",
+        "code": "import isodate\nresult = isodate.parse_datetime(\"1985-13-10T12:00:00\").isoformat()",
+        "before": [
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ValueError",
+            "errorTypes": [
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          },
+          {
+            "ok": true,
+            "text": "raises ISO8601Error",
+            "errorTypes": [
+              "ISO8601Error",
+              "ValueError",
+              "Exception",
+              "BaseException"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

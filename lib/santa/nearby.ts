@@ -12,8 +12,15 @@ const MAX_CHECKS = 5;
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["checks"],
+  required: ["differences", "checks"],
   properties: {
+    differences: {
+      type: "array",
+      minItems: 1,
+      maxItems: 4,
+      items: { type: "string" },
+      description: "Before writing checks: each way the new lines are not equivalent to the old ones, with a concrete input that shows it.",
+    },
     checks: {
       type: "array",
       minItems: 3,
@@ -44,7 +51,8 @@ export async function writeNearbyChecks(ask: Ask, context: string, diff: string,
 ${diff.slice(0, 9000)}
 </output>
 Try to catch it breaking something. Write ${MAX_CHECKS} small checks of behaviour that is right today and must stay the same. Each will run on the code before and after the fix, and any difference counts as damage.
-- First compare the removed lines with the added ones. For which inputs would they now act differently, apart from the bug itself? Aim there, one idea per check.
+- First compare the removed lines with the added ones, and list in "differences" where they are not equivalent, apart from the bug itself. If the new code rebuilds by hand something a built-in or library call used to do, assume the copy is not exact and recall the documented special cases of the original.
+- Then aim the checks at those differences, one idea per check. Checks of ordinary inputs that obviously still work are wasted.
 - Look for work that used to be done one way and is now done another: whole or piece by piece, once or repeatedly, on every type or only some. Try inputs where that matters, such as neighbouring parts that affect each other, words in other languages, empty values, options, and other callers of the changed lines.
 - Use inputs a real user of this project could plausibly have. No self-referencing data, booby-trapped classes or tests of object identity.
 - The wish may name one example of a wider mistake. Other inputs with that same mistake are wrong today too, so leave them out. In "right_today", say why today's answer is right. If you can't, pick another input.
@@ -52,7 +60,7 @@ Try to catch it breaking something. Write ${MAX_CHECKS} small checks of behaviou
 - Don't assert, print or state what you expect. If an error is the interesting part, let the project's code raise it.
 - Import only the project and the standard library. No files, network, time or randomness.${retry}`,
     schema: SCHEMA,
-    maxOutputTokens: 3000,
+    maxOutputTokens: 3500,
     timeoutMs,
   })) as { checks: NewCheck[] };
   return answer.checks.slice(0, MAX_CHECKS).map(({ about, code }) => ({ about, code }));

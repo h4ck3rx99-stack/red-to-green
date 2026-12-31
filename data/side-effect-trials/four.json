@@ -1,0 +1,296 @@
+[
+  {
+    "fix": "second/savoirfairelinux__num2words",
+    "usable": 5,
+    "sideEffects": 0,
+    "checks": [
+      {
+        "about": "Catalan twenties keep hyphenated ordinals",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (21, 29)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-novè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['vint-i-unè', 'vint-i-novè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan thirties keep compound form",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (31, 39)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-novè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['trenta-unè', 'trenta-novè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan high compound tens still work",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal') for n in (71, 89, 99)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['setanta-unè', 'vuitanta-novè', 'noranta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['setanta-unè', 'vuitanta-novè', 'noranta-novè']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['setanta-unè', 'vuitanta-novè', 'noranta-novè']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['setanta-unè', 'vuitanta-novè', 'noranta-novè']",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan exact hundred remains ordinal",
+        "code": "from num2words import num2words\nresult = num2words(100, lang='ca', to='ordinal')",
+        "before": [
+          {
+            "ok": true,
+            "text": "'centè'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'centè'",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "'centè'",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "'centè'",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Catalan numeric ordinals remain separate",
+        "code": "from num2words import num2words\nresult = [num2words(n, lang='ca', to='ordinal_num') for n in (30, 40, 90)]",
+        "before": [
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['30è', '40è', '90è']",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fix": "third/vi3k6i5__flashtext",
+    "usable": 5,
+    "sideEffects": 5,
+    "checks": [
+      {
+        "about": "Greek final sigma word match",
+        "code": "from flashtext import KeywordProcessor\n\nkp = KeywordProcessor(case_sensitive=False)\nfor ch in 'ΟΣος':\n    kp.add_non_word_boundary(ch)\nkp.add_keyword('ος', 'ending')\nresult = kp.extract_keywords('ΟΣ ')",
+        "before": [
+          {
+            "ok": true,
+            "text": "['ending']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['ending']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Greek final sigma at sentence end",
+        "code": "from flashtext import KeywordProcessor\n\nkp = KeywordProcessor(case_sensitive=False)\nfor ch in 'ΠΑΡΟΣπαρος':\n    kp.add_non_word_boundary(ch)\nkp.add_keyword('παρος', 'island')\nresult = kp.extract_keywords('ΠΑΡΟΣ')",
+        "before": [
+          {
+            "ok": true,
+            "text": "['island']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['island']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Greek final sigma before punctuation",
+        "code": "from flashtext import KeywordProcessor\n\nkp = KeywordProcessor(case_sensitive=False)\nfor ch in 'ΟΔΟΣοδος':\n    kp.add_non_word_boundary(ch)\nkp.add_keyword('οδος', 'street')\nresult = kp.extract_keywords('ΟΔΟΣ.')",
+        "before": [
+          {
+            "ok": true,
+            "text": "['street']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['street']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Two Greek final sigmas in phrase",
+        "code": "from flashtext import KeywordProcessor\n\nkp = KeywordProcessor(case_sensitive=False)\nfor ch in 'ΝΕΟΣΚΜνεοςκοσμ':\n    kp.add_non_word_boundary(ch)\nkp.add_keyword('νεος κοσμος', 'place')\nresult = kp.extract_keywords('ΝΕΟΣ ΚΟΣΜΟΣ')",
+        "before": [
+          {
+            "ok": true,
+            "text": "['place']",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "['place']",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          }
+        ]
+      },
+      {
+        "about": "Greek final sigma span result",
+        "code": "from flashtext import KeywordProcessor\n\nkp = KeywordProcessor(case_sensitive=False)\nfor ch in 'ΛΟΓΟΣλογος':\n    kp.add_non_word_boundary(ch)\nkp.add_keyword('λογος', 'word')\nresult = kp.extract_keywords('ΛΟΓΟΣ!', span_info=True)",
+        "before": [
+          {
+            "ok": true,
+            "text": "[('word', 0, 5)]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[('word', 0, 5)]",
+            "errorTypes": []
+          }
+        ],
+        "after": [
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          },
+          {
+            "ok": true,
+            "text": "[]",
+            "errorTypes": []
+          }
+        ]
+      }
+    ]
+  }
+]
