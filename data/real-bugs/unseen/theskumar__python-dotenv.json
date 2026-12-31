@@ -1,0 +1,280 @@
+{
+  "repo": "theskumar/python-dotenv",
+  "issue": 715,
+  "wish": "${name:-default} should use the default when name is unset or empty. dotenv_values(stream=io.StringIO(\"b=\\na=${b:-d}\")) gives a as an empty string, but it should be 'd'. A missing b already gives 'd', b=c still gives c, and ${b} with no default stays empty.",
+  "slug": "JGHsyGwcvjROjjsFAkjEYdBo",
+  "commitSha": "3343253353f8a1a3acef6b2563c8f9a5d3206a4c",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Variable defaults were only used when a name was missing, not when it was set to an empty value. Resolution now applies `${name:-default}` defaults for missing, unset, or empty values while keeping `${name}` empty.",
+  "seconds": 68,
+  "costUsd": 0.138465,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    },
+    {
+      "rule": "Nearby behaviour gave the same answers before and after the fix",
+      "passed": true
+    }
+  ],
+  "nearby": [
+    {
+      "about": "Empty value without default",
+      "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=\\na=${b}'))",
+      "before": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '', 'a': ''})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '', 'a': ''})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '', 'a': ''})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '', 'a': ''})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Missing variable without default",
+      "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('a=${b}'))",
+      "before": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': ''})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': ''})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': ''})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': ''})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Missing variable with default",
+      "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('a=${b:-d}'))",
+      "before": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': 'd'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': 'd'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': 'd'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'a': 'd'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Nonempty value beats default",
+      "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=c\\na=${b:-d}'))",
+      "before": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': 'c', 'a': 'c'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': 'c', 'a': 'c'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': 'c', 'a': 'c'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': 'c', 'a': 'c'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Whitespace value beats default",
+      "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=\"  \"\\na=${b:-d}'))",
+      "before": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '  ', 'a': '  '})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '  ', 'a': '  '})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '  ', 'a': '  '})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "OrderedDict({'b': '  ', 'a': '  '})",
+          "errorTypes": []
+        }
+      ]
+    }
+  ],
+  "testCode": "import io\n\nimport dotenv\n\n\ndef test_default_is_used_when_referenced_variable_is_empty():\n    result = dotenv.dotenv_values(stream=io.StringIO(\"b=\\na=${b:-d}\"))\n\n    assert result == {\"b\": \"\", \"a\": \"d\"}\n\n\ndef test_still_preserves_nearby_variable_expansion_cases():\n    cases = [\n        (\"a=${b:-d}\", {\"a\": \"d\"}),\n        (\"b=c\\na=${b:-d}\", {\"b\": \"c\", \"a\": \"c\"}),\n        (\"b=\\na=${b}\", {\"b\": \"\", \"a\": \"\"}),\n        (\"a=${b}\", {\"a\": \"\"}),\n    ]\n\n    for content, expected in cases:\n        assert dotenv.dotenv_values(stream=io.StringIO(content)) == expected\n",
+  "diff": "diff --git a/src/dotenv/variables.py b/src/dotenv/variables.py\nindex e90c1ca..e04d44e 100644\n--- a/src/dotenv/variables.py\n+++ b/src/dotenv/variables.py\n@@ -53,7 +53,9 @@ class Variable(Atom):\n \n     def resolve(self, env: Mapping[str, Optional[str]]) -> str:\n         default = self.default if self.default is not None else \"\"\n-        result = env.get(self.name, default)\n+        result = env.get(self.name)\n+        if result is None or (self.default is not None and result == \"\"):\n+            result = default\n         return result if result is not None else \"\"\n \n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching theskumar/python-dotenv.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix."
+  ],
+  "lastOutput": null,
+  "timings": {
+    "workshop": 523,
+    "clone": 2519,
+    "install": 6207,
+    "baseline": 7285,
+    "spot": 1210,
+    "red-test": 6624,
+    "red": 2079,
+    "trace": 2710,
+    "fix": 6368,
+    "green": 2145,
+    "after": 3690,
+    "nearby": 18440,
+    "total": 68240
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The variable resolver currently treats an empty string as a set value even for the `${name:-default}` form, so this test captures the requested POSIX-style default behavior.",
+        "test_code": "import io\n\nimport dotenv\n\n\ndef test_default_is_used_when_referenced_variable_is_empty():\n    result = dotenv.dotenv_values(stream=io.StringIO(\"b=\\na=${b:-d}\"))\n\n    assert result == {\"b\": \"\", \"a\": \"d\"}\n\n\ndef test_still_preserves_nearby_variable_expansion_cases():\n    cases = [\n        (\"a=${b:-d}\", {\"a\": \"d\"}),\n        (\"b=c\\na=${b:-d}\", {\"b\": \"c\", \"a\": \"c\"}),\n        (\"b=\\na=${b}\", {\"b\": \"\", \"a\": \"\"}),\n        (\"a=${b}\", {\"a\": \"\"}),\n    ]\n\n    for content, expected in cases:\n        assert dotenv.dotenv_values(stream=io.StringIO(content)) == expected\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/dotenv/variables.py",
+            "find": "    def resolve(self, env: Mapping[str, Optional[str]]) -> str:\n        default = self.default if self.default is not None else \"\"\n        result = env.get(self.name, default)\n        return result if result is not None else \"\"",
+            "replace": "    def resolve(self, env: Mapping[str, Optional[str]]) -> str:\n        default = self.default if self.default is not None else \"\"\n        result = env.get(self.name)\n        if result is None or (self.default is not None and result == \"\"):\n            result = default\n        return result if result is not None else \"\""
+          }
+        ],
+        "explanation": "Variable defaults were only used when a name was missing, not when it was set to an empty value. Resolution now applies `${name:-default}` defaults for missing, unset, or empty values while keeping `${name}` empty."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "For a variable present with value None and a default, old code resolves to \"\" while new code resolves to the default. Example: dotenv_values(stream=io.StringIO(\"b\\na=${b:-d}\")) gives a=\"\" before and a=\"d\" after. This is the same null/empty default issue as the wish, so checks avoid relying on it.",
+          "For a variable present with value \"\" and a default, old code resolves to \"\" while new code resolves to the default. Example: dotenv_values(stream=io.StringIO(\"b=\\na=${b:-d}\")) gives a=\"\" before and a=\"d\" after. This is the requested bug fix."
+        ],
+        "checks": [
+          {
+            "about": "Empty value without default",
+            "right_today": "a is empty because ${b} has no default and b is set empty.",
+            "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=\\na=${b}'))"
+          },
+          {
+            "about": "Missing variable without default",
+            "right_today": "a is empty because ${b} has no default and b is unset.",
+            "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('a=${b}'))"
+          },
+          {
+            "about": "Missing variable with default",
+            "right_today": "a is d because the variable is unset and a default is provided.",
+            "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('a=${b:-d}'))"
+          },
+          {
+            "about": "Nonempty value beats default",
+            "right_today": "a is c because b is set to a nonempty value.",
+            "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=c\\na=${b:-d}'))"
+          },
+          {
+            "about": "Whitespace value beats default",
+            "right_today": "a is two spaces because quoted whitespace is a real nonempty value.",
+            "code": "import io\nfrom dotenv import dotenv_values\n\nresult = dotenv_values(stream=io.StringIO('b=\"  \"\\na=${b:-d}'))"
+          }
+        ]
+      }
+    }
+  ]
+}

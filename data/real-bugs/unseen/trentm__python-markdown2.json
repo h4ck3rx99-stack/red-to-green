@@ -1,0 +1,76 @@
+{
+  "repo": "trentm/python-markdown2",
+  "issue": 688,
+  "wish": "Strong emphasis next to a word fails when its content starts or ends with punctuation. markdown2.markdown('a**(b)**c') leaves the ** in the output. It should give <p>a<strong>(b)</strong>c</p>. The same goes for 'a**“b”**c' and '**“b”**c'.",
+  "slug": "k_A4NxgikDJ1iZd5NmGGTuPE",
+  "commitSha": "34964e3b9fab721cea90b6748ca85ba137db1583",
+  "result": "coal",
+  "reasons": [
+    "Santa's budget for today is used up, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 42,
+  "costUsd": 0.127265,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    }
+  ],
+  "nearby": [],
+  "testCode": "import os\nimport sys\n\nsys.path.insert(0, os.path.join(os.path.dirname(__file__), \"..\", \"lib\"))\n\nimport markdown2\n\n\ndef test_strong_emphasis_adjacent_to_words_can_wrap_punctuation():\n    cases = {\n        \"a**(b)**c\": \"<p>a<strong>(b)</strong>c</p>\\n\",\n        \"a**“b”**c\": \"<p>a<strong>“b”</strong>c</p>\\n\",\n        \"**“b”**c\": \"<p><strong>“b”</strong>c</p>\\n\",\n    }\n    for source, expected in cases.items():\n        assert markdown2.markdown(source) == expected\n\n\ndef test_still_strong_emphasis_nearby_working_inputs():\n    cases = {\n        \"a**b**c\": \"<p>a<strong>b</strong>c</p>\\n\",\n        \"**b**c\": \"<p><strong>b</strong>c</p>\\n\",\n        \"a**b**\": \"<p>a<strong>b</strong></p>\\n\",\n        \"a **(b)** c\": \"<p>a <strong>(b)</strong> c</p>\\n\",\n    }\n    for source, expected in cases.items():\n        assert markdown2.markdown(source) == expected\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching trentm/python-markdown2.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "That fix wasn't good enough. Trying once more, from scratch."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\ncollecting ... collected 2 items\n\ntest/test_red_to_green.py::test_strong_emphasis_adjacent_to_words_can_wrap_punctuation FAILED [ 50%]\ntest/test_red_to_green.py::test_still_strong_emphasis_nearby_working_inputs PASSED [100%]\n\n=================================== FAILURES ===================================\n_________ test_strong_emphasis_adjacent_to_words_can_wrap_punctuation __________\ntest/test_red_to_green.py:16: in test_strong_emphasis_adjacent_to_words_can_wrap_punctuation\n    assert markdown2.markdown(source) == expected\nE   AssertionError: assert '<p>a**(b)**c</p>\\n' == '<p>a<strong>...trong>c</p>\\n'\nE     \nE     - <p>a<strong>(b)</strong>c</p>\nE     + <p>a**(b)**c</p>\n=========================== short test summary info ============================\nFAILED test/test_red_to_green.py::test_strong_emphasis_adjacent_to_words_can_wrap_punctuation - AssertionError: assert '<p>a**(b)**c</p>\\n' == '<p>a<strong>...trong>c</p>\\n'\n  \n  - <p>a<strong>(b)</strong>c</p>\n  + <p>a**(b)**c</p>\n========================= 1 failed, 1 passed in 0.03s ==========================",
+  "timings": {
+    "workshop": 534,
+    "clone": 2003,
+    "install": 4435,
+    "baseline": 1433,
+    "spot": 1233,
+    "red-test": 8988,
+    "red": 2441,
+    "trace": 3094,
+    "fix": 9848,
+    "total": 41957
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The wish gives concrete markdown inputs and expected strong-emphasis HTML output through the public markdown2.markdown API.",
+        "test_code": "import os\nimport sys\n\nsys.path.insert(0, os.path.join(os.path.dirname(__file__), \"..\", \"lib\"))\n\nimport markdown2\n\n\ndef test_strong_emphasis_adjacent_to_words_can_wrap_punctuation():\n    cases = {\n        \"a**(b)**c\": \"<p>a<strong>(b)</strong>c</p>\\n\",\n        \"a**“b”**c\": \"<p>a<strong>“b”</strong>c</p>\\n\",\n        \"**“b”**c\": \"<p><strong>“b”</strong>c</p>\\n\",\n    }\n    for source, expected in cases.items():\n        assert markdown2.markdown(source) == expected\n\n\ndef test_still_strong_emphasis_nearby_working_inputs():\n    cases = {\n        \"a**b**c\": \"<p>a<strong>b</strong>c</p>\\n\",\n        \"**b**c\": \"<p><strong>b</strong>c</p>\\n\",\n        \"a**b**\": \"<p>a<strong>b</strong></p>\\n\",\n        \"a **(b)** c\": \"<p>a <strong>(b)</strong> c</p>\\n\",\n    }\n    for source, expected in cases.items():\n        assert markdown2.markdown(source) == expected\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "lib/markdown2.py",
+            "find": "    def delimiter_left_or_right(self, delim_run: re.Match[str]) -> Tuple[re.Match[str], re.Match[str]]:\n        '''\n        Calculate whether a delimiter run is left or right flanking\n        https://github.github.com/gfm/#left-flanking-delimiter-run\n        https://github.github.com/gfm/#right-flanking-delimiter-run\n        '''\n        text = delim_run.string\n        # markdown2 issue #603: \"char\" is not necessarily a single character, it may be a hash\n        before = self.md._tmp_tags.get(delim_run.group(2), delim_run.group(2))\n        char = self.md._tmp_tags.get(delim_run.group(1), delim_run.group(1))\n        after = self.md._tmp_tags.get(delim_run.group(3), delim_run.group(3))\n\n        return self._delimiter_left_or_right(delim_run, before, char, after)\n",
+            "replace": "    def delimiter_left_or_right(self, delim_run: re.Match[str]) -> Tuple[re.Match[str], re.Match[str]]:\n        '''\n        Calculate whether a delimiter run is left or right flanking\n        https://github.github.com/gfm/#left-flanking-delimiter-run\n        https://github.github.com/gfm/#right-flanking-delimiter-run\n        '''\n        text = delim_run.string\n        # markdown2 issue #603: \"char\" is not necessarily a single character, it may be a hash\n        before = self.md._tmp_tags.get(delim_run.group(2), delim_run.group(2))\n        char = self.md._tmp_tags.get(delim_run.group(1), delim_run.group(1))\n        after = self.md._tmp_tags.get(delim_run.group(3), delim_run.group(3))\n\n        left, right = self._delimiter_left_or_right(delim_run, before, char, after)\n        if char == '*' and delim_run.group(1) == '**':\n            prev_char = text[delim_run.start() - 1:delim_run.start()]\n            next_char = text[delim_run.end():delim_run.end() + 1]\n            if not left and next_char and not next_char.isspace() and not next_char.isalnum():\n                left = delim_run\n            if not right and prev_char and not prev_char.isspace() and not prev_char.isalnum():\n                right = delim_run\n        return left, right\n"
+          }
+        ],
+        "explanation": "Strong asterisk delimiters next to punctuation were not considered openers or closers when adjacent to word characters. The delimiter classification now permits double-asterisk strong runs to flank punctuation without special-casing particular punctuation marks."
+      }
+    }
+  ]
+}

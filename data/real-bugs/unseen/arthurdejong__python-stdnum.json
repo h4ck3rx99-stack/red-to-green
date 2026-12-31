@@ -1,0 +1,68 @@
+{
+  "repo": "arthurdejong/python-stdnum",
+  "issue": 516,
+  "wish": "stdnum.ru.ogrn rejects valid 15-digit numbers when the remainder mod 13 is 10, 11 or 12. The check digit should be the last digit of that remainder. ogrn.is_valid('398386756508891') returns False but should be True, and so should 304500116000180 and 316774600000162.",
+  "slug": "WvWfuYbI5-A4QQn3H_ru8HFG",
+  "commitSha": "e635475107812c8b4862b86b3f2afcb81b8ba7d9",
+  "result": "coal",
+  "reasons": [
+    "I couldn't make the bug happen, so I can't claim I fixed it."
+  ],
+  "explanation": null,
+  "seconds": 42,
+  "costUsd": 0.11175,
+  "calls": 2,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": false
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": false
+    }
+  ],
+  "nearby": [],
+  "testCode": "from stdnum.ru import ogrn\n\n\ndef test_valid_15_digit_ogrnip_remainders_10_to_12_are_accepted():\n    assert ogrn.is_valid('398386756508891') is True\n    assert ogrn.is_valid('304500116000180') is True\n    assert ogrn.is_valid('316774600000162') is True\n\n\ndef test_still_existing_ogrn_behaviour_for_nearby_inputs():\n    assert ogrn.is_valid('1022200525819') is True\n    assert ogrn.is_valid('385768585948949') is True\n    assert ogrn.is_valid('1022500001328') is False\n    assert ogrn.is_valid('285768585948949') is False\n    assert ogrn.is_valid('102220052581') is False\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching arthurdejong/python-stdnum.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "That test proved nothing. Trying once more.",
+    "I looked for something to prove: The shown stdnum.ru.ogrn code already calculates 15-digit check digits as the last digit of the mod-13 remainder, and the named examples already pass today."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: setup.cfg\ncollecting ... collected 2 items\n\ntest_red_to_green.py::test_valid_15_digit_ogrnip_remainders_10_to_12_are_accepted PASSED [ 50%]\ntest_red_to_green.py::test_still_existing_ogrn_behaviour_for_nearby_inputs PASSED [100%]\n\n============================== 2 passed in 0.02s ===============================",
+  "timings": {
+    "workshop": 643,
+    "clone": 2222,
+    "install": 4594,
+    "baseline": 1513,
+    "spot": 1435,
+    "red-test": 27037,
+    "red": 2269,
+    "total": 41565
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The provided OGRNIP examples are concrete public API cases that currently return False but should validate successfully.",
+        "test_code": "from stdnum.ru import ogrn\n\n\ndef test_valid_15_digit_ogrnip_remainders_10_to_12_are_accepted():\n    assert ogrn.is_valid('398386756508891') is True\n    assert ogrn.is_valid('304500116000180') is True\n    assert ogrn.is_valid('316774600000162') is True\n\n\ndef test_still_existing_ogrn_behaviour_for_nearby_inputs():\n    assert ogrn.is_valid('1022200525819') is True\n    assert ogrn.is_valid('385768585948949') is True\n    assert ogrn.is_valid('1022500001328') is False\n    assert ogrn.is_valid('285768585948949') is False\n    assert ogrn.is_valid('102220052581') is False\n"
+      }
+    },
+    {
+      "step": "red-test-retry",
+      "answer": {
+        "can_prove": false,
+        "why": "The shown stdnum.ru.ogrn code already calculates 15-digit check digits as the last digit of the mod-13 remainder, and the named examples already pass today.",
+        "test_code": ""
+      }
+    }
+  ]
+}

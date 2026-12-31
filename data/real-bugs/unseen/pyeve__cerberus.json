@@ -1,0 +1,296 @@
+{
+  "repo": "pyeve/cerberus",
+  "issue": 681,
+  "wish": "A dotted dependencies path crashes when it goes through a value that isn't a mapping. With Validator({'a': {'type': 'dict', 'nullable': True}, 'b': {'dependencies': 'a.x'}}), validating {'a': None, 'b': 1} raises TypeError. With Validator({'a': {}, 'b': {'dependencies': 'a.x'}}), validating {'a': 'x', 'b': 1} raises AttributeError. Both should return False with errors {'b': [\"field 'a.x' is required\"]}.",
+  "slug": "c5KX74TxXePZWW7JxV3hZZ81",
+  "commitSha": "83f5dada76aa3179ef21b677a7f4235bf20c1566",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "Dotted dependency lookup assumed every intermediate value was a mapping, so None or scalar values crashed. It now treats non-mapping intermediate values as a missing dependency field.",
+  "seconds": 74,
+  "costUsd": 0.204315,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    },
+    {
+      "rule": "Nearby behaviour gave the same answers before and after the fix",
+      "passed": true
+    }
+  ],
+  "nearby": [
+    {
+      "about": "OrderedDict dotted dependency",
+      "code": "from collections import OrderedDict\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': OrderedDict([('x', 1)]), 'b': 1}\nresult = [v.validate(doc), v.errors]",
+      "before": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "MappingProxyType dotted dependency",
+      "code": "from types import MappingProxyType\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': MappingProxyType({'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]",
+      "before": [
+        {
+          "ok": true,
+          "text": "raises TypeError",
+          "errorTypes": [
+            "TypeError",
+            "Exception",
+            "BaseException"
+          ]
+        },
+        {
+          "ok": true,
+          "text": "raises TypeError",
+          "errorTypes": [
+            "TypeError",
+            "Exception",
+            "BaseException"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "raises TypeError",
+          "errorTypes": [
+            "TypeError",
+            "Exception",
+            "BaseException"
+          ]
+        },
+        {
+          "ok": true,
+          "text": "raises TypeError",
+          "errorTypes": [
+            "TypeError",
+            "Exception",
+            "BaseException"
+          ]
+        }
+      ]
+    },
+    {
+      "about": "ChainMap dotted dependency",
+      "code": "from collections import ChainMap\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': ChainMap({}, {'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]",
+      "before": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Custom Mapping dotted dependency",
+      "code": "from collections.abc import Mapping\nfrom cerberus import Validator\n\nclass MyMap(Mapping):\n    def __init__(self, data):\n        self.data = dict(data)\n    def __getitem__(self, key):\n        return self.data[key]\n    def __iter__(self):\n        return iter(self.data)\n    def __len__(self):\n        return len(self.data)\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': MyMap({'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]",
+      "before": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[False, {'a': ['unknown field']}]",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Root-relative dependency through mapping",
+      "code": "from collections import OrderedDict\nfrom cerberus import Validator\n\nschema = {'outer': {'type': 'dict', 'schema': {'b': {'dependencies': '^a.x'}}}, 'a': {}}\nv = Validator(schema)\ndoc = {'a': OrderedDict([('x', 1)]), 'outer': {'b': 1}}\nresult = [v.validate(doc), v.errors]",
+      "before": [
+        {
+          "ok": true,
+          "text": "[True, {}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[True, {}]",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "[True, {}]",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "[True, {}]",
+          "errorTypes": []
+        }
+      ]
+    }
+  ],
+  "testCode": "import pytest\n\nfrom cerberus import Validator\n\n\n@pytest.mark.parametrize(\n    \"schema, document\",\n    [\n        (\n            {'a': {'type': 'dict', 'nullable': True}, 'b': {'dependencies': 'a.x'}},\n            {'a': None, 'b': 1},\n        ),\n        (\n            {'a': {}, 'b': {'dependencies': 'a.x'}},\n            {'a': 'x', 'b': 1},\n        ),\n    ],\n)\ndef test_dotted_dependency_through_non_mapping_reports_missing_field(schema, document):\n    validator = Validator(schema)\n\n    assert validator.validate(document) is False\n    assert validator.errors == {'b': [\"field 'a.x' is required\"]}\n\n\ndef test_still_dotted_dependencies_for_existing_missing_and_unchecked_fields():\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': {'x': 0}, 'b': 1}) is True\n    assert validator.errors == {}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': {}, 'b': 1}) is False\n    assert validator.errors == {'b': [\"field 'a.x' is required\"]}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': 'x'}) is True\n    assert validator.errors == {}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a'}})\n    assert validator.validate({'a': 'x', 'b': 1}) is True\n    assert validator.errors == {}\n",
+  "diff": "diff --git a/cerberus/validator.py b/cerberus/validator.py\nindex cf4952c..1949694 100644\n--- a/cerberus/validator.py\n+++ b/cerberus/validator.py\n@@ -416,7 +416,7 @@ class BareValidator(object):\n \n         parts = path.split('.')\n         for part in parts:\n-            if part not in context:\n+            if not isinstance(context, Mapping) or part not in context:\n                 return None, None\n             context = context.get(part, {})\n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching pyeve/cerberus.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix."
+  ],
+  "lastOutput": null,
+  "timings": {
+    "workshop": 923,
+    "clone": 2006,
+    "install": 4697,
+    "baseline": 1840,
+    "spot": 1204,
+    "red-test": 13119,
+    "red": 2766,
+    "trace": 2987,
+    "fix": 5652,
+    "green": 2680,
+    "after": 192,
+    "nearby": 29231,
+    "total": 73723
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The wish gives concrete Validator schemas and documents that currently raise exceptions but should validate to False with a specific dependency error.",
+        "test_code": "import pytest\n\nfrom cerberus import Validator\n\n\n@pytest.mark.parametrize(\n    \"schema, document\",\n    [\n        (\n            {'a': {'type': 'dict', 'nullable': True}, 'b': {'dependencies': 'a.x'}},\n            {'a': None, 'b': 1},\n        ),\n        (\n            {'a': {}, 'b': {'dependencies': 'a.x'}},\n            {'a': 'x', 'b': 1},\n        ),\n    ],\n)\ndef test_dotted_dependency_through_non_mapping_reports_missing_field(schema, document):\n    validator = Validator(schema)\n\n    assert validator.validate(document) is False\n    assert validator.errors == {'b': [\"field 'a.x' is required\"]}\n\n\ndef test_still_dotted_dependencies_for_existing_missing_and_unchecked_fields():\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': {'x': 0}, 'b': 1}) is True\n    assert validator.errors == {}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': {}, 'b': 1}) is False\n    assert validator.errors == {'b': [\"field 'a.x' is required\"]}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a.x'}})\n    assert validator.validate({'a': 'x'}) is True\n    assert validator.errors == {}\n\n    validator = Validator({'a': {}, 'b': {'dependencies': 'a'}})\n    assert validator.validate({'a': 'x', 'b': 1}) is True\n    assert validator.errors == {}\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "cerberus/validator.py",
+            "find": "        parts = path.split('.')\n        for part in parts:\n            if part not in context:\n                return None, None\n            context = context.get(part, {})\n\n        return parts[-1], context",
+            "replace": "        parts = path.split('.')\n        for part in parts:\n            if not isinstance(context, Mapping) or part not in context:\n                return None, None\n            context = context.get(part, {})\n\n        return parts[-1], context"
+          }
+        ],
+        "explanation": "Dotted dependency lookup assumed every intermediate value was a mapping, so None or scalar values crashed. It now treats non-mapping intermediate values as a missing dependency field."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "For a dict-like object that is not registered as collections.abc.Mapping, old code could traverse it via `part in context` and `context.get(...)`, while new code treats it as missing. Example: if `document={'a': FauxMap({'x': 1}), 'b': 1}` and `dependencies` is `'a.x'`, old validation can pass, new validation reports missing `a.x`.",
+          "For a non-mapping container that contains the next path segment, old code reached `context.get(...)` and raised AttributeError, while new code reports the dependency as missing. Example: `{'a': ['x'], 'b': 1}` with dependency `'a.x'`. This is adjacent to the reported bug and should not be used as a preservation check."
+        ],
+        "checks": [
+          {
+            "about": "OrderedDict dotted dependency",
+            "right_today": "Validation succeeds because OrderedDict is a mapping and contains the path.",
+            "code": "from collections import OrderedDict\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': OrderedDict([('x', 1)]), 'b': 1}\nresult = [v.validate(doc), v.errors]"
+          },
+          {
+            "about": "MappingProxyType dotted dependency",
+            "right_today": "Validation succeeds because a read-only mapping is still a mapping.",
+            "code": "from types import MappingProxyType\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': MappingProxyType({'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]"
+          },
+          {
+            "about": "ChainMap dotted dependency",
+            "right_today": "Validation succeeds because ChainMap lookup finds the dependent field.",
+            "code": "from collections import ChainMap\nfrom cerberus import Validator\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': ChainMap({}, {'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]"
+          },
+          {
+            "about": "Custom Mapping dotted dependency",
+            "right_today": "Validation succeeds because Mapping subclasses are valid mapping values.",
+            "code": "from collections.abc import Mapping\nfrom cerberus import Validator\n\nclass MyMap(Mapping):\n    def __init__(self, data):\n        self.data = dict(data)\n    def __getitem__(self, key):\n        return self.data[key]\n    def __iter__(self):\n        return iter(self.data)\n    def __len__(self):\n        return len(self.data)\n\nv = Validator({'b': {'dependencies': 'a.x'}})\ndoc = {'a': MyMap({'x': 1}), 'b': 1}\nresult = [v.validate(doc), v.errors]"
+          },
+          {
+            "about": "Root-relative dependency through mapping",
+            "right_today": "Validation succeeds because ^ starts lookup from the root document.",
+            "code": "from collections import OrderedDict\nfrom cerberus import Validator\n\nschema = {'outer': {'type': 'dict', 'schema': {'b': {'dependencies': '^a.x'}}}, 'a': {}}\nv = Validator(schema)\ndoc = {'a': OrderedDict([('x', 1)]), 'outer': {'b': 1}}\nresult = [v.validate(doc), v.errors]"
+          }
+        ]
+      }
+    }
+  ]
+}

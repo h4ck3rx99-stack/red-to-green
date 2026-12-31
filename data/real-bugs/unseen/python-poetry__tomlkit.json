@@ -1,0 +1,59 @@
+{
+  "repo": "python-poetry/tomlkit",
+  "issue": 571,
+  "wish": "tomlkit.loads raises KeyAlreadyPresent (Key \"lint\" already exists) for a valid document with out-of-order tables, in this order: [tool.ruff], [tool.ruff.lint.a], [tool.ruff.lint], [[tool.poetry.source]], [tool.ruff.lint.b]. It should parse to {\"tool\": {\"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}}, \"poetry\": {\"source\": [{}]}}}, as tomllib does.",
+  "slug": "e4cb1lA8FclqvKH8mOk1AiJ4",
+  "commitSha": "ca94aa43b626f605c9238199e5da5bbcc6f32cb0",
+  "result": "coal",
+  "reasons": [
+    "Santa's budget for today is used up, so I stopped."
+  ],
+  "explanation": null,
+  "seconds": 34,
+  "costUsd": 0.07274,
+  "calls": 1,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": false
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": false
+    }
+  ],
+  "nearby": [],
+  "testCode": "import tomlkit\n\n\ndef test_loads_accepts_out_of_order_tables_with_interleaved_array_of_tables() -> None:\n    doc = tomlkit.loads(\n        \"[tool.ruff]\\n\"\n        \"[tool.ruff.lint.a]\\n\"\n        \"[tool.ruff.lint]\\n\"\n        \"[[tool.poetry.source]]\\n\"\n        \"[tool.ruff.lint.b]\\n\"\n    )\n\n    assert doc.unwrap() == {\n        \"tool\": {\n            \"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}},\n            \"poetry\": {\"source\": [{}]},\n        }\n    }\n\n\ndef test_still_parses_nearby_valid_table_orders() -> None:\n    cases = [\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[[tool.poetry.source]]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\n                \"tool\": {\n                    \"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}},\n                    \"poetry\": {\"source\": [{}]},\n                }\n            },\n        ),\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\"tool\": {\"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}}}},\n        ),\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[[other.source]]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\n                \"tool\": {\"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}}},\n                \"other\": {\"source\": [{}]},\n            },\n        ),\n    ]\n\n    for source, expected in cases:\n        assert tomlkit.loads(source).unwrap() == expected\n",
+  "diff": null,
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching python-poetry/tomlkit.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "That test proved nothing. Trying once more."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-7.4.4, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nplugins: cov-4.1.0, platformdirs-4.16.0\ncollecting ... collected 2 items\n\ntests/test_red_to_green.py::test_loads_accepts_out_of_order_tables_with_interleaved_array_of_tables PASSED [ 50%]\ntests/test_red_to_green.py::test_still_parses_nearby_valid_table_orders PASSED [100%]\n\n============================== 2 passed in 0.08s ===============================",
+  "timings": {
+    "workshop": 553,
+    "clone": 1969,
+    "install": 6161,
+    "baseline": 3780,
+    "spot": 1355,
+    "red-test": 15583,
+    "red": 2674,
+    "total": 33889
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The requested document is concrete and should parse through tomlkit.loads without raising, producing the same nested data shape as tomllib.",
+        "test_code": "import tomlkit\n\n\ndef test_loads_accepts_out_of_order_tables_with_interleaved_array_of_tables() -> None:\n    doc = tomlkit.loads(\n        \"[tool.ruff]\\n\"\n        \"[tool.ruff.lint.a]\\n\"\n        \"[tool.ruff.lint]\\n\"\n        \"[[tool.poetry.source]]\\n\"\n        \"[tool.ruff.lint.b]\\n\"\n    )\n\n    assert doc.unwrap() == {\n        \"tool\": {\n            \"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}},\n            \"poetry\": {\"source\": [{}]},\n        }\n    }\n\n\ndef test_still_parses_nearby_valid_table_orders() -> None:\n    cases = [\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[[tool.poetry.source]]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\n                \"tool\": {\n                    \"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}},\n                    \"poetry\": {\"source\": [{}]},\n                }\n            },\n        ),\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\"tool\": {\"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}}}},\n        ),\n        (\n            \"[tool.ruff]\\n\"\n            \"[tool.ruff.lint.a]\\n\"\n            \"[tool.ruff.lint]\\n\"\n            \"[[other.source]]\\n\"\n            \"[tool.ruff.lint.b]\\n\",\n            {\n                \"tool\": {\"ruff\": {\"lint\": {\"a\": {}, \"b\": {}}}},\n                \"other\": {\"source\": [{}]},\n            },\n        ),\n    ]\n\n    for source, expected in cases:\n        assert tomlkit.loads(source).unwrap() == expected\n"
+      }
+    }
+  ]
+}

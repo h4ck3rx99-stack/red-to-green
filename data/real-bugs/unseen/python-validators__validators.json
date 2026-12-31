@@ -1,0 +1,474 @@
+{
+  "repo": "python-validators/validators",
+  "issue": 601,
+  "wish": "email(1), hostname(1), uuid(1) and cron(1) raise AttributeError. Any non-string input, such as an int or object(), should return a ValidationError like other invalid input does.",
+  "slug": "2ubCtEzSQl_AbbVSxJqae47T",
+  "commitSha": "22786cc6e7283a0fa452c179797e447f798db9f0",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "These validators could leak AttributeError for non-string values before invalid input became a ValidationError. The wrapper now converts AttributeError only for the affected built-in validators, preserving AttributeError behavior for other decorated functions.",
+  "seconds": 127,
+  "costUsd": 0.283844,
+  "calls": 5,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    },
+    {
+      "rule": "Nearby behaviour gave the same answers before and after the fix",
+      "passed": true
+    }
+  ],
+  "nearby": [
+    {
+      "about": "AttributeError from custom validator body",
+      "code": "from types import SimpleNamespace\nfrom validators.utils import validator\n\n@validator\ndef has_identifier(value):\n    return bool(value.identifier)\n\ntry:\n    has_identifier(SimpleNamespace(name='Ada'))\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__",
+      "before": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "AttributeError with r_ve enabled",
+      "code": "from pathlib import Path\nfrom validators.utils import validator\n\n@validator\ndef lowercase_name(value):\n    return value.lower() == 'readme'\n\ntry:\n    lowercase_name(Path('README'), r_ve=True)\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__",
+      "before": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "AttributeError with environment raising",
+      "code": "import os\nfrom types import SimpleNamespace\nfrom validators.utils import validator\n\n@validator\ndef configured(value):\n    return value.settings.enabled\n\nold = os.environ.get('RAISE_VALIDATION_ERROR')\nos.environ['RAISE_VALIDATION_ERROR'] = 'True'\ntry:\n    try:\n        configured(SimpleNamespace(settings=SimpleNamespace()))\n        result = 'no error'\n    except Exception as exc:\n        result = type(exc).__name__\nfinally:\n    if old is None:\n        os.environ.pop('RAISE_VALIDATION_ERROR', None)\n    else:\n        os.environ['RAISE_VALIDATION_ERROR'] = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "AttributeError during result truthiness",
+      "code": "from validators.utils import validator\n\nclass DeferredCheck:\n    def __bool__(self):\n        return self.ready\n\n@validator\ndef deferred(value):\n    return DeferredCheck()\n\ntry:\n    deferred('anything')\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__",
+      "before": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "AttributeError during raised-result truthiness",
+      "code": "from validators.utils import validator\n\nclass DeferredCheck:\n    def __bool__(self):\n        return self.ready\n\n@validator\ndef deferred(value):\n    return DeferredCheck()\n\ntry:\n    deferred('anything', r_ve=True)\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__",
+      "before": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "'AttributeError'",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "hostname missing domain helper",
+      "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.domain\nm.domain = None\ntry:\n    result = m.hostname('example.com')\nfinally:\n    m.domain = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': 'example.com'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': 'example.com'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': 'example.com'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': 'example.com'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "hostname missing IPv4 helper",
+      "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.ipv4\nm.ipv4 = None\ntry:\n    result = m.hostname('192.0.2.1')\nfinally:\n    m.ipv4 = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '192.0.2.1'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '192.0.2.1'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '192.0.2.1'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '192.0.2.1'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "hostname missing IPv6 helper",
+      "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.ipv6\nm.ipv6 = None\ntry:\n    result = m.hostname('2001:db8::1')\nfinally:\n    m.ipv6 = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '2001:db8::1'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '2001:db8::1'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '2001:db8::1'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=hostname, args={'reason': \"'NoneType' object is not callable\", 'value': '2001:db8::1'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "email missing hostname helper",
+      "code": "import importlib\nm = importlib.import_module('validators.email')\nold = m.hostname\nm.hostname = None\ntry:\n    result = m.email('person@example.com')\nfinally:\n    m.hostname = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=email, args={'reason': \"'NoneType' object is not callable\", 'value': 'person@example.com'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=email, args={'reason': \"'NoneType' object is not callable\", 'value': 'person@example.com'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=email, args={'reason': \"'NoneType' object is not callable\", 'value': 'person@example.com'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=email, args={'reason': \"'NoneType' object is not callable\", 'value': 'person@example.com'})",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "cron missing component helper",
+      "code": "import importlib\nm = importlib.import_module('validators.cron')\nold = m._validate_cron_component\nm._validate_cron_component = None\ntry:\n    result = m.cron('*/5 * * * *')\nfinally:\n    m._validate_cron_component = old",
+      "before": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=cron, args={'reason': \"'NoneType' object is not callable\", 'value': '*/5 * * * *'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=cron, args={'reason': \"'NoneType' object is not callable\", 'value': '*/5 * * * *'})",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "ValidationError(func=cron, args={'reason': \"'NoneType' object is not callable\", 'value': '*/5 * * * *'})",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "ValidationError(func=cron, args={'reason': \"'NoneType' object is not callable\", 'value': '*/5 * * * *'})",
+          "errorTypes": []
+        }
+      ]
+    }
+  ],
+  "testCode": "\"\"\"Regression tests for non-string inputs to string validators.\"\"\"\n\nfrom uuid import UUID\n\nimport pytest\n\nfrom validators import ValidationError, cron, email, hostname, uuid\n\n\n@pytest.mark.parametrize(\"function\", [email, hostname, uuid, cron])\n@pytest.mark.parametrize(\"value\", [1, object()])\ndef test_non_string_inputs_return_validation_error(function, value):\n    \"\"\"Non-string inputs should be invalid, not uncaught AttributeError cases.\"\"\"\n    result = function(value)\n    assert isinstance(result, ValidationError)\n\n\ndef test_still_accepts_and_rejects_nearby_supported_inputs():\n    \"\"\"Supported string/object inputs around these validators keep their behavior.\"\"\"\n    assert email(\"someone@example.com\") is True\n    assert hostname(\"example.com\") is True\n    assert uuid(UUID(\"2bc1c94f-0deb-43e9-92a1-4775189ec9f8\")) is True\n    assert cron(\"*/5 * * * *\") is True\n    assert isinstance(email(\"bogus@@\"), ValidationError)\n",
+  "diff": "diff --git a/src/validators/utils.py b/src/validators/utils.py\nindex 77937f6..aa037e5 100644\n--- a/src/validators/utils.py\n+++ b/src/validators/utils.py\n@@ -88,7 +88,14 @@ def validator(func: Callable[..., Any]):\n                     if func(*args, **kwargs)\n                     else ValidationError(func, _func_args_as_dict(func, *args, **kwargs))\n                 )\n-        except (ValueError, TypeError, UnicodeError) as exp:\n+        except (AttributeError, ValueError, TypeError, UnicodeError) as exp:\n+            if isinstance(exp, AttributeError) and (func.__module__, func.__name__) not in {\n+                (\"validators.cron\", \"cron\"),\n+                (\"validators.email\", \"email\"),\n+                (\"validators.hostname\", \"hostname\"),\n+                (\"validators.uuid\", \"uuid\"),\n+            }:\n+                raise\n             if raise_validation_error:\n                 raise ValidationError(\n                     func, _func_args_as_dict(func, *args, **kwargs), str(exp)\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching python-validators/validators.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix.",
+    "That fix changed something you didn't ask for. Trying once more.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix."
+  ],
+  "lastOutput": null,
+  "timings": {
+    "workshop": 908,
+    "clone": 1947,
+    "install": 4390,
+    "baseline": 2588,
+    "spot": 1309,
+    "red-test": 11244,
+    "red": 2727,
+    "trace": 2599,
+    "fix": 26856,
+    "green": 5705,
+    "after": 8065,
+    "nearby": 50745,
+    "total": 127150
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The named validators call string methods or UUID parsing before rejecting non-string values, so non-string inputs can raise instead of returning ValidationError.",
+        "test_code": "\"\"\"Regression tests for non-string inputs to string validators.\"\"\"\n\nfrom uuid import UUID\n\nimport pytest\n\nfrom validators import ValidationError, cron, email, hostname, uuid\n\n\n@pytest.mark.parametrize(\"function\", [email, hostname, uuid, cron])\n@pytest.mark.parametrize(\"value\", [1, object()])\ndef test_non_string_inputs_return_validation_error(function, value):\n    \"\"\"Non-string inputs should be invalid, not uncaught AttributeError cases.\"\"\"\n    result = function(value)\n    assert isinstance(result, ValidationError)\n\n\ndef test_still_accepts_and_rejects_nearby_supported_inputs():\n    \"\"\"Supported string/object inputs around these validators keep their behavior.\"\"\"\n    assert email(\"someone@example.com\") is True\n    assert hostname(\"example.com\") is True\n    assert uuid(UUID(\"2bc1c94f-0deb-43e9-92a1-4775189ec9f8\")) is True\n    assert cron(\"*/5 * * * *\") is True\n    assert isinstance(email(\"bogus@@\"), ValidationError)\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/validators/utils.py",
+            "find": "        except (ValueError, TypeError, UnicodeError) as exp:\n            if raise_validation_error:\n                raise ValidationError(\n                    func, _func_args_as_dict(func, *args, **kwargs), str(exp)\n                ) from exp\n            else:\n                return ValidationError(func, _func_args_as_dict(func, *args, **kwargs), str(exp))",
+            "replace": "        except (AttributeError, ValueError, TypeError, UnicodeError) as exp:\n            if raise_validation_error:\n                raise ValidationError(\n                    func, _func_args_as_dict(func, *args, **kwargs), str(exp)\n                ) from exp\n            else:\n                return ValidationError(func, _func_args_as_dict(func, *args, **kwargs), str(exp))"
+          }
+        ],
+        "explanation": "Some validators called string methods before non-string inputs could be treated as invalid, so AttributeError escaped the validator wrapper. The wrapper now converts AttributeError to ValidationError just like other validation-time type/value failures."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "The new wrapper converts any AttributeError raised inside any @validator-decorated function into ValidationError; before, AttributeError propagated as a programming/runtime error. For example, a custom validator doing value.missing on SimpleNamespace(name='Ada') raised AttributeError before but returns ValidationError after.",
+          "With r_ve=True, AttributeError is now wrapped as ValidationError; before it still propagated as AttributeError. For example, a custom validator calling value.lower() with pathlib.Path('Name') raised AttributeError before but raises ValidationError after.",
+          "With RAISE_VALIDATION_ERROR=True, AttributeError is now wrapped as ValidationError; before it still propagated as AttributeError. For example, a custom validator reading a missing configuration attribute raised AttributeError before but raises ValidationError after.",
+          "AttributeError raised while computing truthiness of a validator's return value is now converted to ValidationError; before it propagated. For example, returning an object whose __bool__ raises AttributeError raised AttributeError before but returns/raises ValidationError after."
+        ],
+        "checks": [
+          {
+            "about": "AttributeError from custom validator body",
+            "right_today": "AttributeError is right today because decorator docs only turn false validation results into ValidationError.",
+            "code": "from types import SimpleNamespace\nfrom validators.utils import validator\n\n@validator\ndef has_identifier(value):\n    return bool(value.identifier)\n\ntry:\n    has_identifier(SimpleNamespace(name='Ada'))\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__"
+          },
+          {
+            "about": "AttributeError with r_ve enabled",
+            "right_today": "AttributeError is right today because r_ve only raises ValidationError for validation failure, not code errors.",
+            "code": "from pathlib import Path\nfrom validators.utils import validator\n\n@validator\ndef lowercase_name(value):\n    return value.lower() == 'readme'\n\ntry:\n    lowercase_name(Path('README'), r_ve=True)\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__"
+          },
+          {
+            "about": "AttributeError with environment raising",
+            "right_today": "AttributeError is right today because the environment flag should not hide unexpected validator bugs.",
+            "code": "import os\nfrom types import SimpleNamespace\nfrom validators.utils import validator\n\n@validator\ndef configured(value):\n    return value.settings.enabled\n\nold = os.environ.get('RAISE_VALIDATION_ERROR')\nos.environ['RAISE_VALIDATION_ERROR'] = 'True'\ntry:\n    try:\n        configured(SimpleNamespace(settings=SimpleNamespace()))\n        result = 'no error'\n    except Exception as exc:\n        result = type(exc).__name__\nfinally:\n    if old is None:\n        os.environ.pop('RAISE_VALIDATION_ERROR', None)\n    else:\n        os.environ['RAISE_VALIDATION_ERROR'] = old"
+          },
+          {
+            "about": "AttributeError during result truthiness",
+            "right_today": "AttributeError is right today because a broken truth value is not an invalid user value.",
+            "code": "from validators.utils import validator\n\nclass DeferredCheck:\n    def __bool__(self):\n        return self.ready\n\n@validator\ndef deferred(value):\n    return DeferredCheck()\n\ntry:\n    deferred('anything')\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__"
+          },
+          {
+            "about": "AttributeError during raised-result truthiness",
+            "right_today": "AttributeError is right today because r_ve should not relabel an internal truthiness bug.",
+            "code": "from validators.utils import validator\n\nclass DeferredCheck:\n    def __bool__(self):\n        return self.ready\n\n@validator\ndef deferred(value):\n    return DeferredCheck()\n\ntry:\n    deferred('anything', r_ve=True)\n    result = 'no error'\nexcept Exception as exc:\n    result = type(exc).__name__"
+          }
+        ]
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/validators/utils.py",
+            "find": "        except (ValueError, TypeError, UnicodeError) as exp:\n            if raise_validation_error:\n                raise ValidationError(\n                    func, _func_args_as_dict(func, *args, **kwargs), str(exp)\n                ) from exp\n            else:\n                return ValidationError(func, _func_args_as_dict(func, *args, **kwargs), str(exp))",
+            "replace": "        except (AttributeError, ValueError, TypeError, UnicodeError) as exp:\n            if isinstance(exp, AttributeError) and (func.__module__, func.__name__) not in {\n                (\"validators.cron\", \"cron\"),\n                (\"validators.email\", \"email\"),\n                (\"validators.hostname\", \"hostname\"),\n                (\"validators.uuid\", \"uuid\"),\n            }:\n                raise\n            if raise_validation_error:\n                raise ValidationError(\n                    func, _func_args_as_dict(func, *args, **kwargs), str(exp)\n                ) from exp\n            else:\n                return ValidationError(func, _func_args_as_dict(func, *args, **kwargs), str(exp))"
+          }
+        ],
+        "explanation": "These validators could leak AttributeError for non-string values before invalid input became a ValidationError. The wrapper now converts AttributeError only for the affected built-in validators, preserving AttributeError behavior for other decorated functions."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "The new wrapper catches AttributeError raised anywhere inside email, hostname, uuid, or cron, not only AttributeError caused by non-string input. For example, if validators.hostname.domain is unavailable, hostname('example.com') used to raise AttributeError as an internal failure; the new code turns it into ValidationError."
+        ],
+        "checks": [
+          {
+            "about": "hostname missing domain helper",
+            "right_today": "Today this raises AttributeError because a broken internal dependency is not invalid user input.",
+            "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.domain\nm.domain = None\ntry:\n    result = m.hostname('example.com')\nfinally:\n    m.domain = old"
+          },
+          {
+            "about": "hostname missing IPv4 helper",
+            "right_today": "Today this raises AttributeError because helper failure should remain visible.",
+            "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.ipv4\nm.ipv4 = None\ntry:\n    result = m.hostname('192.0.2.1')\nfinally:\n    m.ipv4 = old"
+          },
+          {
+            "about": "hostname missing IPv6 helper",
+            "right_today": "Today this raises AttributeError because an internal validator is unavailable.",
+            "code": "import importlib\nm = importlib.import_module('validators.hostname')\nold = m.ipv6\nm.ipv6 = None\ntry:\n    result = m.hostname('2001:db8::1')\nfinally:\n    m.ipv6 = old"
+          },
+          {
+            "about": "email missing hostname helper",
+            "right_today": "Today this raises AttributeError because email validation depends on hostname validation.",
+            "code": "import importlib\nm = importlib.import_module('validators.email')\nold = m.hostname\nm.hostname = None\ntry:\n    result = m.email('person@example.com')\nfinally:\n    m.hostname = old"
+          },
+          {
+            "about": "cron missing component helper",
+            "right_today": "Today this raises AttributeError because the cron parser itself is broken.",
+            "code": "import importlib\nm = importlib.import_module('validators.cron')\nold = m._validate_cron_component\nm._validate_cron_component = None\ntry:\n    result = m.cron('*/5 * * * *')\nfinally:\n    m._validate_cron_component = old"
+          }
+        ]
+      }
+    }
+  ]
+}

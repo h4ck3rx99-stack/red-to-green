@@ -1,0 +1,156 @@
+{
+  "repo": "prettytable/prettytable",
+  "issue": 621,
+  "wish": "valign and a per-column align mapping passed to the constructor are ignored when field names are set later. After t = PrettyTable(valign=\"b\", align={\"a\": \"l\"}) and t.field_names = [\"a\", \"b\"], t.valign is {'a': 't', 'b': 't'} and t.align['a'] is 'c'. They should be {'a': 'b', 'b': 'b'} and 'l', the same as when the field names go to the constructor.",
+  "slug": "X3Bouwk-7LVAoKagqRd_2zsV",
+  "commitSha": "8670df16bc21769c6ddbb4e9a5e7fc4c0c9e2634",
+  "result": "coal",
+  "reasons": [
+    "Santa's budget for today is used up, so I stopped."
+  ],
+  "explanation": "Setting field names reapplied empty column options and then overwrote constructor-provided delayed column settings with defaults. It now reapplies only provided delayed options on the first field-name assignment and fills missing columns without replacing explicit values.",
+  "seconds": 135,
+  "costUsd": 0.339188,
+  "calls": 4,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    }
+  ],
+  "nearby": [],
+  "testCode": "from prettytable import PrettyTable\n\n\ndef test_delayed_field_names_preserve_constructor_align_and_valign_options():\n    table = PrettyTable(valign=\"b\", align={\"a\": \"l\"})\n\n    table.field_names = [\"a\", \"b\"]\n\n    assert table.valign == {\"a\": \"b\", \"b\": \"b\"}\n    assert table.align[\"a\"] == \"l\"\n\n\ndef test_still_nearby_column_option_inputs_keep_working():\n    constructed_with_fields = PrettyTable([\"a\", \"b\"], valign=\"b\", align={\"a\": \"l\"})\n    assert constructed_with_fields.valign == {\"a\": \"b\", \"b\": \"b\"}\n    assert constructed_with_fields.align[\"a\"] == \"l\"\n    assert constructed_with_fields.align[\"b\"] == \"c\"\n\n    delayed_scalar_align = PrettyTable(align=\"l\")\n    delayed_scalar_align.field_names = [\"a\", \"b\"]\n    assert delayed_scalar_align.align[\"a\"] == \"l\"\n    assert delayed_scalar_align.align[\"b\"] == \"l\"\n\n    delayed_defaults = PrettyTable()\n    delayed_defaults.field_names = [\"a\", \"b\"]\n    assert delayed_defaults.align[\"a\"] == \"c\"\n    assert delayed_defaults.align[\"b\"] == \"c\"\n    assert delayed_defaults.valign == {\"a\": \"t\", \"b\": \"t\"}\n\n    added_column = PrettyTable()\n    added_column.add_column(\"a\", [1], align=\"r\", valign=\"m\")\n    assert added_column.align[\"a\"] == \"r\"\n    assert added_column.valign == {\"a\": \"m\"}\n",
+  "diff": "diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py\nindex cf9ff0a..5c13e9c 100644\n--- a/src/prettytable/prettytable.py\n+++ b/src/prettytable/prettytable.py\n@@ -861,7 +861,19 @@ class PrettyTable:\n             old_names = self._field_names[:]\n         self._field_names = val\n \n-        self._column_specific_args()\n+        if not old_names:\n+            for attr in (\n+                \"align\",\n+                \"valign\",\n+                \"max_width\",\n+                \"min_width\",\n+                \"int_format\",\n+                \"float_format\",\n+                \"custom_format\",\n+                \"none_format\",\n+            ):\n+                if self._kwargs.get(attr) is not None:\n+                    setattr(self, attr, self._kwargs[attr])\n \n         if self._align and old_names:\n             for old_name, new_name in zip(old_names, val):\n@@ -871,7 +883,7 @@ class PrettyTable:\n                     self._align.pop(old_name, None)\n         elif self._align:\n             for field_name in self._field_names:\n-                self._align[field_name] = self._align[BASE_ALIGN_VALUE]\n+                self._align.setdefault(field_name, self._align[BASE_ALIGN_VALUE])\n         else:\n             self.align = \"c\"\n         if self._valign and old_names:\n@@ -880,6 +892,9 @@ class PrettyTable:\n             for old_name in old_names:\n                 if old_name not in val:\n                     self._valign.pop(old_name, None)\n+        elif self._valign:\n+            for field_name in self._field_names:\n+                self._valign.setdefault(field_name, \"t\")\n         else:\n             self.valign = \"t\"\n \n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching prettytable/prettytable.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "That fix wasn't good enough. Trying once more, from scratch.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix.",
+    "That fix changed something you didn't ask for. Trying once more."
+  ],
+  "lastOutput": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /vercel/venv/bin/python\nrootdir: /vercel/repo\nconfigfile: pyproject.toml\nplugins: cov-7.1.0, lazy-fixtures-1.4.1\ncollecting ... collected 2 items\n\ntests/test_red_to_green.py::test_delayed_field_names_preserve_constructor_align_and_valign_options FAILED [ 50%]\ntests/test_red_to_green.py::test_still_nearby_column_option_inputs_keep_working PASSED [100%]\n\n=================================== FAILURES ===================================\n____ test_delayed_field_names_preserve_constructor_align_and_valign_options ____\ntests/test_red_to_green.py:9: in test_delayed_field_names_preserve_constructor_align_and_valign_options\n    assert table.valign == {\"a\": \"b\", \"b\": \"b\"}\nE   AssertionError: assert {'a': 't', 'b': 't'} == {'a': 'b', 'b': 'b'}\nE     \nE     Differing items:\nE     {'a': 't'} != {'a': 'b'}\nE     {'b': 't'} != {'b': 'b'}\nE     \nE     Full diff: (-: missing in left side, +: extra in left side)\nE       {\nE     -     'a': 'b',\nE     ?           ^\nE     +     'a': 't',\nE     ?           ^\nE     -     'b': 'b',\nE     ?           ^\nE     +     'b': 't',\nE     ?           ^\nE       }\n=========================== short test summary info ============================\nFAILED tests/test_red_to_green.py::test_delayed_field_names_preserve_constructor_align_and_valign_options - AssertionError: assert {'a': 't', 'b': 't'} == {'a': 'b', 'b': 'b'}\n  \n  Differing items:\n  {'a': 't'} != {'a': 'b'}\n  {'b': 't'} != {'b': 'b'}\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    {\n  -     'a': 'b',\n  ?           ^\n  +     'a': 't',\n  ?           ^\n  -     'b': 'b',\n  ?           ^\n  +     'b': 't',\n  ?           ^\n    }\n========================= 1 failed, 1 passed in 0.10s ==========================",
+  "timings": {
+    "workshop": 616,
+    "clone": 2150,
+    "install": 4200,
+    "baseline": 2011,
+    "spot": 1113,
+    "red-test": 18573,
+    "red": 2640,
+    "trace": 3078,
+    "fix": 43197,
+    "green": 4258,
+    "after": 3976,
+    "nearby": 40945,
+    "total": 134590
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The shown constructor and field_names setter apply column-specific kwargs before fields exist and then overwrite them when field_names are assigned later.",
+        "test_code": "from prettytable import PrettyTable\n\n\ndef test_delayed_field_names_preserve_constructor_align_and_valign_options():\n    table = PrettyTable(valign=\"b\", align={\"a\": \"l\"})\n\n    table.field_names = [\"a\", \"b\"]\n\n    assert table.valign == {\"a\": \"b\", \"b\": \"b\"}\n    assert table.align[\"a\"] == \"l\"\n\n\ndef test_still_nearby_column_option_inputs_keep_working():\n    constructed_with_fields = PrettyTable([\"a\", \"b\"], valign=\"b\", align={\"a\": \"l\"})\n    assert constructed_with_fields.valign == {\"a\": \"b\", \"b\": \"b\"}\n    assert constructed_with_fields.align[\"a\"] == \"l\"\n    assert constructed_with_fields.align[\"b\"] == \"c\"\n\n    delayed_scalar_align = PrettyTable(align=\"l\")\n    delayed_scalar_align.field_names = [\"a\", \"b\"]\n    assert delayed_scalar_align.align[\"a\"] == \"l\"\n    assert delayed_scalar_align.align[\"b\"] == \"l\"\n\n    delayed_defaults = PrettyTable()\n    delayed_defaults.field_names = [\"a\", \"b\"]\n    assert delayed_defaults.align[\"a\"] == \"c\"\n    assert delayed_defaults.align[\"b\"] == \"c\"\n    assert delayed_defaults.valign == {\"a\": \"t\", \"b\": \"t\"}\n\n    added_column = PrettyTable()\n    added_column.add_column(\"a\", [1], align=\"r\", valign=\"m\")\n    assert added_column.align[\"a\"] == \"r\"\n    assert added_column.valign == {\"a\": \"m\"}\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/prettytable/prettytable.py",
+            "find": "        if self._align and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._align[new_name] = self._align[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._align.pop(old_name, None)\n        elif self._align:\n            for field_name in self._field_names:\n                self._align[field_name] = self._align[BASE_ALIGN_VALUE]\n        else:\n            self.align = \"c\"\n        if self._valign and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._valign[new_name] = self._valign[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._valign.pop(old_name, None)\n        else:\n            self.valign = \"t\"\n",
+            "replace": "        if self._align and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._align[new_name] = self._align[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._align.pop(old_name, None)\n        elif self._align:\n            for field_name in self._field_names:\n                self._align.setdefault(field_name, self._align[BASE_ALIGN_VALUE])\n        else:\n            self.align = \"c\"\n        if self._valign and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._valign[new_name] = self._valign[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._valign.pop(old_name, None)\n        elif self._valign:\n            for field_name in self._field_names:\n                self._valign.setdefault(field_name, \"t\")\n        else:\n            self.valign = \"t\"\n"
+          }
+        ],
+        "explanation": "Setting field names reapplied constructor column options, then overwrote them with defaults. Existing per-column values are now preserved while missing columns still receive the normal defaults."
+      }
+    },
+    {
+      "step": "fix-retry",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/prettytable/prettytable.py",
+            "find": "        self._field_names = val\n\n        self._column_specific_args()\n\n        if self._align and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._align[new_name] = self._align[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._align.pop(old_name, None)\n        elif self._align:\n            for field_name in self._field_names:\n                self._align[field_name] = self._align[BASE_ALIGN_VALUE]\n        else:\n            self.align = \"c\"\n        if self._valign and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._valign[new_name] = self._valign[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._valign.pop(old_name, None)\n        else:\n            self.valign = \"t\"\n",
+            "replace": "        self._field_names = val\n\n        if not old_names:\n            for attr in (\n                \"align\",\n                \"valign\",\n                \"max_width\",\n                \"min_width\",\n                \"int_format\",\n                \"float_format\",\n                \"custom_format\",\n                \"none_format\",\n            ):\n                if self._kwargs.get(attr) is not None:\n                    setattr(self, attr, self._kwargs[attr])\n\n        if self._align and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._align[new_name] = self._align[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._align.pop(old_name, None)\n        elif self._align:\n            for field_name in self._field_names:\n                self._align.setdefault(field_name, self._align[BASE_ALIGN_VALUE])\n        else:\n            self.align = \"c\"\n        if self._valign and old_names:\n            for old_name, new_name in zip(old_names, val):\n                self._valign[new_name] = self._valign[old_name]\n            for old_name in old_names:\n                if old_name not in val:\n                    self._valign.pop(old_name, None)\n        elif self._valign:\n            for field_name in self._field_names:\n                self._valign.setdefault(field_name, \"t\")\n        else:\n            self.valign = \"t\"\n"
+          }
+        ],
+        "explanation": "Setting field names reapplied empty column options and then overwrote constructor-provided delayed column settings with defaults. It now reapplies only provided delayed options on the first field-name assignment and fills missing columns without replacing explicit values."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "When field names already exist, the old code reapplied all saved column-specific constructor options before renaming; the new code does not. Example: PrettyTable(['a'], align='l'); t.align['a']='r'; t.field_names=['x'] gives align['x']=='l' before, but 'r' after.",
+          "When field names already exist, saved per-column constructor mappings used to override later edits before old names were copied to new names. Example: PrettyTable(['a'], align={'a':'l'}); t.align['a']='r'; t.field_names=['x'] gives 'l' before, but 'r' after.",
+          "For valign, the old call to _column_specific_args reapplied constructor defaults on every field_names assignment; the new hand-written logic only fills missing values. Example: PrettyTable(['a'], valign='b'); t.valign['a']='m'; t.field_names=['x'] gives 'b' before, but 'm' after.",
+          "For non-align column options, the old code still reapplied saved constructor options on later field_names changes; the new code skips them entirely when old names exist. Example: PrettyTable(['a'], max_width={'a':5}); t.max_width['a']=7; t.field_names=['x'] leaves max_width['a']==5 before, but 7 after else unchanged under old key 'a'. Inputs with max_width/min_width/format mappings show this difference too."
+        ],
+        "checks": [
+          {
+            "about": "Constructor align string survives rename",
+            "right_today": "The renamed column is left-aligned because constructor align is reapplied when headers are reset.",
+            "code": "from prettytable import PrettyTable\n\nt = PrettyTable([\"a\"], align=\"l\")\nt.align[\"a\"] = \"r\"\nt.field_names = [\"x\"]\nresult = t.align[\"x\"]"
+          },
+          {
+            "about": "Constructor align mapping survives rename",
+            "right_today": "The renamed column uses the constructor mapping because saved column options are reapplied first.",
+            "code": "from prettytable import PrettyTable\n\nt = PrettyTable([\"a\", \"b\"], align={\"a\": \"l\"})\nt.align[\"a\"] = \"r\"\nt.field_names = [\"x\", \"y\"]\nresult = [t.align[\"x\"], t.align[\"y\"]]"
+          },
+          {
+            "about": "Constructor valign string survives rename",
+            "right_today": "The renamed column keeps bottom vertical alignment from the constructor option.",
+            "code": "from prettytable import PrettyTable\n\nt = PrettyTable([\"a\"], valign=\"b\")\nt.valign[\"a\"] = \"m\"\nt.field_names = [\"x\"]\nresult = t.valign[\"x\"]"
+          },
+          {
+            "about": "Constructor valign mapping survives rename",
+            "right_today": "The renamed column uses the constructor valign mapping after options are reapplied.",
+            "code": "from prettytable import PrettyTable\n\nt = PrettyTable([\"a\", \"b\"], valign={\"a\": \"b\"})\nt.valign[\"a\"] = \"m\"\nt.field_names = [\"x\", \"y\"]\nresult = [t.valign[\"x\"], t.valign[\"y\"]]"
+          },
+          {
+            "about": "Constructor max width reapplied on rename",
+            "right_today": "The original max_width option is restored because resetting field names reapplies column options.",
+            "code": "from prettytable import PrettyTable\n\nt = PrettyTable([\"a\"], max_width={\"a\": 5})\nt.max_width[\"a\"] = 7\nt.field_names = [\"x\"]\nresult = dict(t.max_width)"
+          }
+        ]
+      }
+    }
+  ]
+}

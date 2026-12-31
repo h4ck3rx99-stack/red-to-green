@@ -1,0 +1,279 @@
+{
+  "repo": "dgilland/pydash",
+  "issue": 627,
+  "wish": "order_by doesn't sort when it gets one key as a string. order_by([{\"name\": \"fred\", \"age\": 40}, {\"name\": \"barney\", \"age\": 26}], \"age\") returns the items unsorted. It should give the same result as passing [\"age\"], with barney first.",
+  "slug": "qGOe8u2iq4UVM79nG41_-SOR",
+  "commitSha": "ecf53902ab8b7978c6d7327cabc5b18d9d2fb6a4",
+  "result": "gift",
+  "reasons": [],
+  "explanation": "A single string key was treated as an iterable of characters, so order_by sorted by missing keys like 'a', 'g', and 'e'. The key is now wrapped as one key before building comparers, matching the existing list behavior.",
+  "seconds": 142,
+  "costUsd": 0.183355,
+  "calls": 3,
+  "checks": [
+    {
+      "rule": "The new test failed twice before the fix",
+      "passed": true
+    },
+    {
+      "rule": "It failed because of the bug, not because the test was broken",
+      "passed": true
+    },
+    {
+      "rule": "The test file is identical before and after the fix",
+      "passed": true
+    },
+    {
+      "rule": "The fix touched no tests, test settings or dependencies",
+      "passed": true
+    },
+    {
+      "rule": "The new test passed twice after the fix",
+      "passed": true
+    },
+    {
+      "rule": "Every test that passed before still passes",
+      "passed": true
+    },
+    {
+      "rule": "The fix is small: at most 3 files and 80 lines",
+      "passed": true
+    },
+    {
+      "rule": "Nearby behaviour gave the same answers before and after the fix",
+      "passed": true
+    }
+  ],
+  "nearby": [
+    {
+      "about": "List with one key still sorts",
+      "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['age'])]",
+      "before": [
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Tuple of keys remains accepted",
+      "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}, {'name': 'wilma', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ('age', 'name'))]",
+      "before": [
+        {
+          "ok": true,
+          "text": "['barney', 'wilma', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'wilma', 'fred']",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "['barney', 'wilma', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'wilma', 'fred']",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Boolean orders compatibility remains",
+      "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['age'], True)]",
+      "before": [
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Deep path key inside list",
+      "code": "import pydash as py\nitems = [{'name': 'fred', 'stats': {'age': 40}}, {'name': 'barney', 'stats': {'age': 26}}]\nresult = [item['name'] for item in py.order_by(items, ['stats.age'])]",
+      "before": [
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['barney', 'fred']",
+          "errorTypes": []
+        }
+      ]
+    },
+    {
+      "about": "Hyphen key inside list descends",
+      "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['-age'])]",
+      "before": [
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        }
+      ],
+      "after": [
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        },
+        {
+          "ok": true,
+          "text": "['fred', 'barney']",
+          "errorTypes": []
+        }
+      ]
+    }
+  ],
+  "testCode": "import pydash as _\n\n\ndef test_order_by_accepts_single_key_string():\n    items = [{\"name\": \"fred\", \"age\": 40}, {\"name\": \"barney\", \"age\": 26}]\n\n    assert _.order_by(items, \"age\") == [\n        {\"name\": \"barney\", \"age\": 26},\n        {\"name\": \"fred\", \"age\": 40},\n    ]\n    assert _.order_by(items, \"age\") == _.order_by(items, [\"age\"])\n\n\ndef test_still_order_by_nearby_supported_inputs():\n    people = [\n        {\"name\": \"barney\", \"age\": 36},\n        {\"name\": \"fred\", \"age\": 40},\n        {\"name\": \"barney\", \"age\": 26},\n    ]\n\n    assert _.order_by(people, [\"age\"]) == [people[2], people[0], people[1]]\n    assert _.order_by(people, (\"age\",)) == [people[2], people[0], people[1]]\n    assert _.order_by(people, [\"age\"], [\"desc\"]) == [people[1], people[0], people[2]]\n    assert _.order_by([[3], [1], [2]], [0]) == [[1], [2], [3]]\n    assert _.order_by({\"a\": {\"age\": 2}, \"b\": {\"age\": 1}}, [\"age\"]) == [\n        {\"age\": 1},\n        {\"age\": 2},\n    ]\n",
+  "diff": "diff --git a/src/pydash/collections.py b/src/pydash/collections.py\nindex 3806cda..373aeed 100644\n--- a/src/pydash/collections.py\n+++ b/src/pydash/collections.py\n@@ -1288,6 +1288,9 @@ def order_by(collection, keys, orders=None, reverse=False):  # noqa: PLR0912\n     if isinstance(collection, Mapping):\n         collection = collection.values()\n \n+    if pyd.is_string(keys):\n+        keys = [keys]\n+\n     # Maintain backwards compatibility.\n     if pyd.is_boolean(orders):\n         reverse = orders\n",
+  "tried": [
+    "Opening a clean, throwaway workshop.",
+    "Fetching dgilland/pydash.",
+    "Installing the project, then cutting the network.",
+    "Running the project's own tests first.",
+    "Reading the files closest to your wish.",
+    "Writing a test that should fail because of the bug.",
+    "Running the new test twice. It has to fail both times.",
+    "Following the failing test to the code it runs.",
+    "Writing the smallest fix I can.",
+    "Running the same test twice more. Now it has to pass.",
+    "Checking that nothing else broke.",
+    "Checking nearby behaviour, with and without the fix."
+  ],
+  "lastOutput": null,
+  "timings": {
+    "workshop": 569,
+    "clone": 1841,
+    "install": 8343,
+    "baseline": 42018,
+    "spot": 1492,
+    "red-test": 8923,
+    "red": 2933,
+    "trace": 3669,
+    "fix": 5981,
+    "green": 2815,
+    "after": 26434,
+    "nearby": 28723,
+    "total": 142026
+  },
+  "answers": [
+    {
+      "step": "red-test",
+      "answer": {
+        "can_prove": true,
+        "why": "The shown order_by implementation iterates a string key character by character, so a single key like \"age\" produces no effective sort.",
+        "test_code": "import pydash as _\n\n\ndef test_order_by_accepts_single_key_string():\n    items = [{\"name\": \"fred\", \"age\": 40}, {\"name\": \"barney\", \"age\": 26}]\n\n    assert _.order_by(items, \"age\") == [\n        {\"name\": \"barney\", \"age\": 26},\n        {\"name\": \"fred\", \"age\": 40},\n    ]\n    assert _.order_by(items, \"age\") == _.order_by(items, [\"age\"])\n\n\ndef test_still_order_by_nearby_supported_inputs():\n    people = [\n        {\"name\": \"barney\", \"age\": 36},\n        {\"name\": \"fred\", \"age\": 40},\n        {\"name\": \"barney\", \"age\": 26},\n    ]\n\n    assert _.order_by(people, [\"age\"]) == [people[2], people[0], people[1]]\n    assert _.order_by(people, (\"age\",)) == [people[2], people[0], people[1]]\n    assert _.order_by(people, [\"age\"], [\"desc\"]) == [people[1], people[0], people[2]]\n    assert _.order_by([[3], [1], [2]], [0]) == [[1], [2], [3]]\n    assert _.order_by({\"a\": {\"age\": 2}, \"b\": {\"age\": 1}}, [\"age\"]) == [\n        {\"age\": 1},\n        {\"age\": 2},\n    ]\n"
+      }
+    },
+    {
+      "step": "fix",
+      "answer": {
+        "edits": [
+          {
+            "path": "src/pydash/collections.py",
+            "find": "    if isinstance(collection, Mapping):\n        collection = collection.values()\n\n    # Maintain backwards compatibility.\n    if pyd.is_boolean(orders):",
+            "replace": "    if isinstance(collection, Mapping):\n        collection = collection.values()\n\n    if pyd.is_string(keys):\n        keys = [keys]\n\n    # Maintain backwards compatibility.\n    if pyd.is_boolean(orders):"
+          }
+        ],
+        "explanation": "A single string key was treated as an iterable of characters, so order_by sorted by missing keys like 'a', 'g', and 'e'. The key is now wrapped as one key before building comparers, matching the existing list behavior."
+      }
+    },
+    {
+      "step": "nearby",
+      "answer": {
+        "differences": [
+          "No non-bug behavioral difference is apparent: the added branch only changes calls where `keys` itself is a `str`, which is the reported class of bug."
+        ],
+        "checks": [
+          {
+            "about": "List with one key still sorts",
+            "right_today": "It returns Barney first because `['age']` is the documented one-key form.",
+            "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['age'])]"
+          },
+          {
+            "about": "Tuple of keys remains accepted",
+            "right_today": "It sorts by both tuple entries because any iterable of keys worked before.",
+            "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}, {'name': 'wilma', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ('age', 'name'))]"
+          },
+          {
+            "about": "Boolean orders compatibility remains",
+            "right_today": "The third boolean reverses the sort for backwards compatibility.",
+            "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['age'], True)]"
+          },
+          {
+            "about": "Deep path key inside list",
+            "right_today": "A dotted key inside the keys list is a deep path and sorts by that value.",
+            "code": "import pydash as py\nitems = [{'name': 'fred', 'stats': {'age': 40}}, {'name': 'barney', 'stats': {'age': 26}}]\nresult = [item['name'] for item in py.order_by(items, ['stats.age'])]"
+          },
+          {
+            "about": "Hyphen key inside list descends",
+            "right_today": "A listed key prefixed with `-` requests descending order.",
+            "code": "import pydash as py\nitems = [{'name': 'fred', 'age': 40}, {'name': 'barney', 'age': 26}]\nresult = [item['name'] for item in py.order_by(items, ['-age'])]"
+          }
+        ]
+      }
+    }
+  ]
+}
