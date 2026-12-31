@@ -1,5 +1,15 @@
 # Good morning
 
+## Newest: the side-effect check, and eight unseen bugs
+
+- **New rule.** After a fix works, Santa runs small checks on the old code and the new code. If something you didn't ask for changed, he tries once more, then gives coal. It catches the flashtext Greek bug.
+- **Eight unseen bugs, loop frozen, one try each: 4 gifts, 4 coal.** Three gifts are clean and one is clumsy. One coal was right, because the bug is already fixed. The other three were stopped by the $4 spending cap.
+- **Part of that is my fault.** One experiment made six calls time out. Each counts at its highest possible price, $1.09 together. Without that, those three bugs might have finished.
+- **Spent on this part:** $3.84 of $4. All together: $6.92.
+- **Check `TOTAL_BUDGET_USD` in Vercel.** It counts that $6.92, so the live site needs a higher number than that.
+
+Everything below was written before this.
+
 It's live, and a wish works there: **https://red-to-green-liard.vercel.app**. I tried ten real bugs, polished the gift page and finished the README.
 
 ## What you must do
@@ -108,7 +118,8 @@ Every call is a row in the `model_calls` table, with its tokens and cost.
 6. Santa follows the failing test to see which code it runs, and shows that code to the AI.
 7. The AI suggests a small fix. Our code checks it and applies it.
 8. The same test runs twice more. Now it has to **pass**, and so do all the old tests.
-9. Seven yes/no rules in `lib/santa/gate.ts` decide. All yes is a gift. Anything else is coal.
-10. The computer is always switched off.
+9. Santa runs small checks of nearby things on the old and new code. The answers must match.
+10. Eight yes/no rules in `lib/santa/gate.ts` decide. All yes is a gift. Anything else is coal.
+11. The computer is always switched off.
 
 The AI never decides whether it succeeded. That's the whole idea.

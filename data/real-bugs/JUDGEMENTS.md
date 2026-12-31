@@ -39,3 +39,30 @@ These were also committed before running, after the loop changes above.
 | mahmoud/boltons#800 | Coal | The bug was proved, then the spending cap stopped it before a fix. |
 
 `astanin/python-tabulate` and `mahmoud/boltons` were each started once before that and stopped by the spending cap before any model call. Those two empty results were replaced by the ones above.
+
+## Eight unseen bugs, with the loop frozen
+
+This is the fairest measure here. The loop, now with the side-effect check, was frozen at commit `ba84efa`. Eight bugs from repos never used before were chosen and committed, then each was tried once. I picked reports that gave an exact input and one clear expected result. Nothing was changed or run again afterwards.
+
+**Score: 4 gifts, 4 coal.**
+
+| Issue | Result | Verdict | What I saw |
+| --- | --- | --- | --- |
+| pyeve/cerberus#681 | Gift | Fixes it | None, text, numbers and lists in the path now count as a missing field. Real mappings behave as before. |
+| theskumar/python-dotenv#715 | Gift | Fixes it | Empty and unset names use the default. `0`, a space and plain `${b}` are unchanged. |
+| dgilland/pydash#627 | Gift | Fixes it | `"age"`, `"-age"` and `"x.y"` sort properly. The issue also suggests accepting `"desc"` on its own, which wasn't in the wish and still raises an error. |
+| python-validators/validators#601 | Gift | Fixes it, clumsily | All four functions return a ValidationError. But the fix lists those four names inside a shared wrapper, which a maintainer would probably reject. Its first fix was sent back by the side-effect check. |
+| arthurdejong/python-stdnum#516 | Coal | Coal is right | The issue's numbers already validate on the main branch. |
+| python-poetry/tomlkit#571 | Coal | Unfinished | The issue's document already loads on the main branch, so the first test passed. The spending cap stopped the second try. |
+| prettytable/prettytable#621 | Coal | Unfinished | Its second fix changed something nearby and was sent back. The spending cap stopped the last try. |
+| trentm/python-markdown2#688 | Coal | Unfinished | The bug was proved and the first fix was refused. The spending cap stopped the second. |
+
+The cap was reached partly because of a mistake while building the check: six calls timed out, and each is counted at the most it could have cost, $1.09 in all.
+
+## Does the side-effect check work?
+
+`data/side-effect-trials/` holds every trial on fixes already judged above.
+
+- **Flashtext, with the checks written by hand:** the flawed fix was sent back, a correct fix passed, and the flawed fix twice in a row ended in coal.
+- **Flashtext, with the model writing the checks:** two earlier versions of the instructions missed the Greek bug. The final version found it, in one try out of one.
+- **False alarms:** the first version flagged good fixes for changes the wish had asked for. The second flagged 2 of 8 good fixes, both for real but tiny changes. The final version was tried on one good fix and passed it.

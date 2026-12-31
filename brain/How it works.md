@@ -12,11 +12,12 @@ Think of Santa as a careful repair person with a rented workshop.
    Then run it once more, only to see which functions it goes through.
 8. **Write the fix** (`fix.ts`). The model sees the code the failing test really ran, and suggests small text swaps. Our code checks and applies them.
 9. **Prove green**. Run the same test twice, then the project's old tests again.
-10. **Decide** (`gate.ts`). Seven yes/no rules. All yes means a gift. Anything else means coal.
-11. **Close the workshop**. Always, even after a crash.
+10. **Look for side effects** (`nearby.ts`). The model reads the fix and writes up to five small checks of things that should stay the same. It doesn't say the answers. We run them on the old code and the new code, and compare. A changed answer means one more try, then coal.
+11. **Decide** (`gate.ts`). Eight yes/no rules. All yes means a gift. Anything else means coal.
+12. **Close the workshop**. Always, even after a crash.
 
 `run.ts` connects the steps. `model.ts` is the only file that talks to OpenAI, and it writes down the cost of every call.
 
-There are two second chances: one for a test that proves nothing, one for a fix that doesn't work.
+There are three second chances: one for a test that proves nothing, one for a fix that doesn't work, and one for a fix that changed something else.
 
 See [[Decisions]] and [[Explain it]].

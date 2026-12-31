@@ -18,5 +18,8 @@
 | Guard tests, checked by the gate | Four of nine real gifts broke something the projects' tests don't cover | Trusting the old tests alone |
 | Keep every round of real bugs, even bad ones | The numbers mean nothing if we hide the misses | Showing only the best round |
 | Supabase's transaction pooler | The session pooler ran out of connections at 15 | A paid plan |
+| Compare old and new answers | The old code already knows the right nearby answers, so nobody has to guess them | Asking the model "is this fix safe?" |
+| Write those checks after seeing the fix | They can aim at what the fix changed. An earlier guard test can't | Only the `test_still_` guards |
+| A more specific error of the same kind is not a side effect | Code that caught the old error still catches the new one | Flagging every changed error |
 
 Back to [[Home]].

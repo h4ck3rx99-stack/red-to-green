@@ -22,7 +22,6 @@ async function tryOne(fix: string) {
   const wish = checkWish(`https://github.com/${past.repo}`, past.wish);
   if ("error" in wish) throw new Error(wish.error);
   const { id } = await createRecordedRun(wish);
-  await pool().query("update runs set status = 'coal', finished_at = now(), wish = 'Side-effect trial, not a real run' where id = $1", [id]);
   const shop = await Workshop.open(new Clock(170_000));
   try {
     await cloneRepo(shop, wish);
@@ -45,6 +44,8 @@ async function tryOne(fix: string) {
     for (const c of seen.filter((c) => !isUsable(c))) console.log(`   unusable: ${c.about}: ${c.before.map((o) => o.text).join(" / ").slice(0, 200)}`);
   } finally {
     await shop.stop();
+    // A trial isn't a run, so it mustn't count on the wall. Its spending stays in model_calls.
+    await pool().query("delete from runs where id = $1", [id]);
   }
 }
 
